@@ -722,3 +722,5 @@ OneDrive in the tray	OneDrive в трее
 Its sync icon; off, it shows nowhere	Его значок синхронизации; если выключено, нигде не показывается
 Tray icons on the dock	Значки трея на доке
 The rest wait under the arrow. 0: as Windows chooses	Остальные — под стрелкой. 0: как решит Windows
+Dev builds	Dev-сборки
+Also offer builds of the dev branch: newer, less tried	Предлагать и сборки из ветки dev: новее, но меньше проверены

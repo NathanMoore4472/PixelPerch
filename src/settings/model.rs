@@ -134,6 +134,15 @@ fn slider(table: &'static str, key: &'static str, min: f32, max: f32, step: f32,
 }
 
 pub fn pages() -> Vec<Page> {
+    let mut all = every_page();
+    // Only a build that knows where dev builds are can offer them.
+    if crate::update::DEV_FEED.is_some() {
+        all[0].rows.insert(2, row(k!("Dev builds"), k!("Also offer builds of the dev branch: newer, less tried"), toggle("general", "dev_updates", |c| c.general.dev_updates)));
+    }
+    all
+}
+
+fn every_page() -> Vec<Page> {
     vec![
         Page {
             title: k!("General"),
@@ -659,7 +668,8 @@ mod tests {
 
     #[test]
     fn rows_are_grouped_into_cards() {
-        assert_eq!(cards_of("General"), [0..3, 3..8, 8..11, 11..12]);
+        let d = usize::from(crate::update::DEV_FEED.is_some());
+        assert_eq!(cards_of("General"), [0..3 + d, 3 + d..8 + d, 8 + d..11 + d, 11 + d..12 + d]);
         // The theme cards stand alone; sizes and corners each have their own card.
         assert_eq!(cards_of("Appearance"), [0..1, 1..3, 3..7, 7..10]);
         let behaviour = cards_of("Behaviour");

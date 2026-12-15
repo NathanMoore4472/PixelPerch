@@ -577,7 +577,7 @@ impl App {
         }
         self.update_volume_keys();
         self.update_daily();
-        update::sync(self.cfg.current.general.updates, &self.tx);
+        update::sync(self.cfg.current.general.updates, self.cfg.current.general.dev_updates, &self.tx);
         self.update_hotkeys();
         if !self.cfg.current.preview.enabled {
             self.preview = None;

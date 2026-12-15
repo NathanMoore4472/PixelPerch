@@ -301,6 +301,11 @@ it.
   `res\update-key.txt`) and publishes a release, which is where this fork's
   updater looks (`PIXELPERCH_FEED`). The upstream key stays only as
   `offer::SIGNED_KEY`, for the test sample.
+- **Dev builds**: pushes to `dev` replace the pre-release `dev-latest`
+  (`PIXELPERCH_DEV_FEED`). With `general.dev_updates` on, the updater reads
+  both feeds and offers the newer (`update::newest`); one feed missing hides
+  nothing the other offers. Builds without that variable don't show the row.
+  Turning it off doesn't go back: a dev build stays until `main` passes it.
 
 ## Style
 

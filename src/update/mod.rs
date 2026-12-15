@@ -29,6 +29,9 @@ const FEED: &str = match option_env!("PIXELPERCH_FEED") {
     Some(f) => f,
     None => "https://github.com/Rover1218/PixelPerch/releases/latest/download/",
 };
+/// Where builds of a dev branch keep theirs, in a fork that makes them
+/// (`.github/workflows/build.yml`). Without it, there is nothing to switch on.
+pub const DEV_FEED: Option<&str> = option_env!("PIXELPERCH_DEV_FEED");
 const SETUP: &str = "PixelPerch-Setup.exe";
 const EVERY: Duration = Duration::from_secs(10 * 60);
 /// After signing in, the network takes a moment.
@@ -46,8 +49,8 @@ pub enum Status {
 }
 
 thread_local! {
-    /// The looking thread, and whether it looks by itself.
-    static THREAD: RefCell<Option<(bool, Sender<()>)>> = const { RefCell::new(None) };
+    /// The looking thread, whether it looks by itself, and at dev builds too.
+    static THREAD: RefCell<Option<((bool, bool), Sender<()>)>> = const { RefCell::new(None) };
     static TO_APP: RefCell<Option<EventSender>> = const { RefCell::new(None) };
     static STATUS: RefCell<Status> = const { RefCell::new(Status::Unknown) };
 }
@@ -56,22 +59,31 @@ fn folder() -> PathBuf {
     data_dir().join("update")
 }
 
-/// UI thread: starts looking, or only when asked to (`by_itself` off).
-pub fn sync(by_itself: bool, tx: &EventSender) {
+/// UI thread: starts looking, or only when asked to (`by_itself` off), at
+/// the releases and, with `dev`, at the dev builds too.
+pub fn sync(by_itself: bool, dev: bool, tx: &EventSender) {
     if STORE {
         return;
     }
     TO_APP.set(Some(tx.clone()));
+    let how = (by_itself, dev && DEV_FEED.is_some());
     THREAD.with_borrow_mut(|t| {
-        if t.as_ref().is_some_and(|(b, _)| *b == by_itself) {
+        if t.as_ref().is_some_and(|(h, _)| *h == how) {
             return;
         }
         let (ask, asked) = channel();
         let tx = tx.clone();
-        net::spawn("update", move || run(&tx, &asked, by_itself));
+        net::spawn("update", move || run(&tx, &asked, how.0, &feeds(how.1)));
         // The one before ends as its sender goes.
-        *t = Some((by_itself, ask));
+        *t = Some((how, ask));
     });
+}
+
+/// Where to look: the releases, and the dev builds when asked.
+fn feeds(dev: bool) -> Vec<&'static str> {
+    let mut all = vec![FEED];
+    all.extend(DEV_FEED.filter(|_| dev));
+    all
 }
 
 /// Where things stand, for the Settings window.
@@ -115,7 +127,7 @@ fn after(found: Option<Status>, ready: &Option<Offer>) -> Status {
     }
 }
 
-fn run(tx: &EventSender, asked: &Receiver<()>, by_itself: bool) {
+fn run(tx: &EventSender, asked: &Receiver<()>, by_itself: bool, feeds: &[&str]) {
     let mut ready: Option<Offer> = None;
     let mut wait = FIRST;
     loop {
@@ -124,7 +136,7 @@ fn run(tx: &EventSender, asked: &Receiver<()>, by_itself: bool) {
             return;
         }
         wait = EVERY;
-        let found = look(&ready).inspect_err(|e| log::debug(&format!("update: {e}"))).ok();
+        let found = look(feeds, &ready).inspect_err(|e| log::debug(&format!("update: {e}"))).ok();
         let now = after(found, &ready);
         if let Status::Ready(o) = &now {
             ready = Some(o.clone());
@@ -138,19 +150,51 @@ fn fetched(offer: &Offer) -> Option<Vec<u8>> {
     std::fs::read(folder().join(SETUP)).ok().filter(|f| offer.matches(f))
 }
 
-/// Looks at the newest release, and fetches its setup if it is newer.
-fn look(ready: &Option<Offer>) -> Result<Status, String> {
+/// What one feed said.
+fn ask_feed(net: &Net, feed: &str) -> Result<Found, String> {
+    let json = net.json(&format!("{feed}update.json")).map_err(|e| e.to_string())?.ok_or("no release to be found")?;
+    match offer::read(json, offer::current()) {
+        Found::Refused => Err("the release isn't signed by the project".into()),
+        found => Ok(found),
+    }
+}
+
+/// The newest offer among the feeds' answers; None: this is the newest.
+/// One feed that can't be read doesn't hide what another offers: the dev
+/// builds' release is replaced with each build, so it is briefly missing.
+fn newest<'a>(answers: Vec<(&'a str, Result<Found, String>)>) -> Result<Option<(&'a str, Offer)>, String> {
+    let mut best: Option<(&str, Offer)> = None;
+    let mut heard = false;
+    let mut trouble = None;
+    for (feed, answer) in answers {
+        match answer {
+            Ok(Found::Newer(o)) => {
+                heard = true;
+                let v = offer::version_of(&o.version);
+                if best.as_ref().is_none_or(|(_, b)| v > offer::version_of(&b.version)) {
+                    best = Some((feed, o));
+                }
+            }
+            Ok(_) => heard = true,
+            Err(e) => trouble = Some(e),
+        }
+    }
+    match (heard, trouble) {
+        (false, Some(e)) => Err(e),
+        _ => Ok(best),
+    }
+}
+
+/// Looks at the newest release of each feed, and fetches the newest setup
+/// if it is newer than this program.
+fn look(feeds: &[&str], ready: &Option<Offer>) -> Result<Status, String> {
     let net = Net::new().map_err(|e| e.to_string())?;
-    let json = net.json(&format!("{FEED}update.json")).map_err(|e| e.to_string())?.ok_or("no release to be found")?;
-    let offer = match offer::read(json, offer::current()) {
-        Found::Latest => return Ok(Status::Latest),
-        Found::Refused => return Err("the release isn't signed by the project".into()),
-        Found::Newer(o) => o,
-    };
+    let answers = feeds.iter().map(|f| (*f, ask_feed(&net, f))).collect();
+    let Some((feed, offer)) = newest(answers)? else { return Ok(Status::Latest) };
     if ready.as_ref() == Some(&offer) && fetched(&offer).is_some() {
         return Ok(Status::Ready(offer));
     }
-    let file = net.bytes(&format!("{FEED}{SETUP}")).map_err(|e| e.to_string())?.ok_or("the release has no setup")?;
+    let file = net.bytes(&format!("{feed}{SETUP}")).map_err(|e| e.to_string())?.ok_or("the release has no setup")?;
     if !offer.matches(&file) {
         return Err("the setup isn't the one the release speaks of".into());
     }
@@ -239,6 +283,29 @@ mod tests {
     fn the_same_version_again_means_it_didnt_work() {
         assert_eq!(how_it_went(concat!(env!("CARGO_PKG_VERSION"), "\r\n")), Finished::Not);
         assert_eq!(how_it_went("0.0.1"), Finished::New);
+    }
+
+    fn newer(version: &str) -> Found {
+        let mut o = offer();
+        o.version = version.into();
+        Found::Newer(o)
+    }
+
+    #[test]
+    fn the_newest_feed_wins_and_one_missing_feed_hides_nothing() {
+        let pick = |answers| newest(answers).map(|n| n.map(|(f, o)| (f, o.version)));
+        assert_eq!(pick(vec![("main", Ok(newer("1.2.10008"))), ("dev", Ok(newer("1.2.10012")))]), Ok(Some(("dev", "1.2.10012".into()))));
+        assert_eq!(pick(vec![("main", Ok(newer("1.2.10014"))), ("dev", Ok(newer("1.2.10012")))]), Ok(Some(("main", "1.2.10014".into()))));
+        assert_eq!(pick(vec![("main", Ok(Found::Latest)), ("dev", Ok(newer("1.2.10012")))]), Ok(Some(("dev", "1.2.10012".into()))));
+        assert_eq!(pick(vec![("main", Ok(newer("1.2.10008"))), ("dev", Err("gone".into()))]), Ok(Some(("main", "1.2.10008".into()))));
+        assert_eq!(pick(vec![("main", Ok(Found::Latest)), ("dev", Err("gone".into()))]), Ok(None));
+        assert_eq!(pick(vec![("main", Err("offline".into()))]), Err("offline".into()));
+    }
+
+    #[test]
+    fn dev_builds_are_looked_at_only_when_asked() {
+        assert_eq!(feeds(false), vec![FEED]);
+        assert_eq!(feeds(true).len(), 1 + DEV_FEED.iter().count());
     }
 
     #[test]

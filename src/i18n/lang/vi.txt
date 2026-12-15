@@ -722,3 +722,5 @@ OneDrive in the tray	OneDrive trên khay hệ thống
 Its sync icon; off, it shows nowhere	Biểu tượng đồng bộ của nó; tắt thì không hiện ở đâu cả
 Tray icons on the dock	Biểu tượng khay trên dock
 The rest wait under the arrow. 0: as Windows chooses	Số còn lại nằm dưới mũi tên. 0: theo lựa chọn của Windows
+Dev builds	Bản dev
+Also offer builds of the dev branch: newer, less tried	Cũng đề xuất bản dựng từ nhánh dev: mới hơn, ít được thử hơn

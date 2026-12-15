@@ -722,3 +722,5 @@ OneDrive in the tray	OneDrive im Infobereich
 Its sync icon; off, it shows nowhere	Sein Sync-Symbol; aus, wird es nirgends gezeigt
 Tray icons on the dock	Infobereich-Symbole im Dock
 The rest wait under the arrow. 0: as Windows chooses	Der Rest wartet unter dem Pfeil. 0: wie Windows es wählt
+Dev builds	Dev-Builds
+Also offer builds of the dev branch: newer, less tried	Auch Builds aus dem Dev-Zweig anbieten: neuer, weniger erprobt

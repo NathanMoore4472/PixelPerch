@@ -263,7 +263,8 @@ One click puts it in place, and your settings stay. Nothing is installed without
 updates signed with this project's own key are accepted.
 
 To look right now: **Settings, Data & about**. To switch it off: **Settings,
-General**.
+General**. In this fork, **Dev builds** there also offers builds of the `dev`
+branch when they are newer.
 
 ## Uninstall
 

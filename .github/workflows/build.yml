@@ -7,6 +7,12 @@
 # repository has the secret UPDATE_KEY: the private half of the key in
 # res\update-key.txt, as scripts\make-keys.ps1 wrote it. Without it, no
 # release is made.
+#
+# Pushes to the dev branch replace one pre-release, tagged dev-latest, which
+# the app reads too when "Dev builds" is on (PIXELPERCH_DEV_FEED). A
+# pre-release is never "latest", so the release branch's updates stay as
+# they were. Both count the same runs, so the newer build always has the
+# higher number.
 name: Build
 
 on:
@@ -16,9 +22,18 @@ on:
 permissions:
   contents: write
 
+# One run at a time per branch: two dev builds replacing the same
+# pre-release at once would trip over each other.
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: false
+
 env:
   RELEASE_BRANCH: main
+  DEV_BRANCH: dev
+  DEV_TAG: dev-latest
   PIXELPERCH_FEED: https://github.com/${{ github.repository }}/releases/latest/download/
+  PIXELPERCH_DEV_FEED: https://github.com/${{ github.repository }}/releases/download/dev-latest/
 
 jobs:
   build:
@@ -61,7 +76,7 @@ jobs:
         run: cargo test --quiet
 
       - name: Sign the update
-        if: env.HAS_KEY == 'true' && github.ref == format('refs/heads/{0}', env.RELEASE_BRANCH)
+        if: env.HAS_KEY == 'true' && (github.ref == format('refs/heads/{0}', env.RELEASE_BRANCH) || github.ref == format('refs/heads/{0}', env.DEV_BRANCH))
         shell: powershell
         env:
           UPDATE_KEY: ${{ secrets.UPDATE_KEY }}
@@ -87,3 +102,18 @@ jobs:
           files: |
             dist/PixelPerch-Setup.exe
             dist/update.json
+
+      # A fresh pre-release each time, so its tag points at this build.
+      - name: Release as the dev build
+        if: env.HAS_KEY == 'true' && github.ref == format('refs/heads/{0}', env.DEV_BRANCH)
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Not there the first time; that is fine.
+          & { $ErrorActionPreference = 'Continue'; gh release delete $env:DEV_TAG --repo $env:GITHUB_REPOSITORY --cleanup-tag --yes 2>&1 | Out-Null }
+          gh release create $env:DEV_TAG dist/PixelPerch-Setup.exe dist/update.json `
+            --repo $env:GITHUB_REPOSITORY --prerelease --latest=false --target $env:GITHUB_SHA `
+            --title "Dev build ${{ github.run_number }} ($env:VERSION)" `
+            --notes "From the $env:DEV_BRANCH branch, $($env:GITHUB_SHA.Substring(0, 7)). Offered by the app only with Settings, General, Dev builds on."
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }

@@ -722,3 +722,5 @@ OneDrive in the tray	OneDrive en la bandeja
 Its sync icon; off, it shows nowhere	Su icono de sincronización; desactivado, no aparece en ningún sitio
 Tray icons on the dock	Iconos de la bandeja en el dock
 The rest wait under the arrow. 0: as Windows chooses	El resto espera bajo la flecha. 0: como elija Windows
+Dev builds	Versiones dev
+Also offer builds of the dev branch: newer, less tried	Ofrecer también versiones de la rama dev: más nuevas, menos probadas

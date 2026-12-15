@@ -722,3 +722,5 @@ OneDrive in the tray	OneDrive dans la zone de notification
 Its sync icon; off, it shows nowhere	Son icône de synchronisation ; désactivée, elle n'apparaît nulle part
 Tray icons on the dock	Icônes de notification dans le dock
 The rest wait under the arrow. 0: as Windows chooses	Les autres attendent sous la flèche. 0 : comme Windows le choisit
+Dev builds	Versions dev
+Also offer builds of the dev branch: newer, less tried	Proposer aussi les versions de la branche dev : plus récentes, moins éprouvées

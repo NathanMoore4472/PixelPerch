@@ -21,6 +21,7 @@ All
 All apps
 All day
 Allow it in Windows Settings › Privacy & security › Notifications
+Also offer builds of the dev branch: newer, less tried
 Alt+Space
 Always
 Animation speed
@@ -125,6 +126,7 @@ Default apps
 Delete it?
 Delete settings and history too
 Desktop PCs only
+Dev builds
 Didn't answer in time
 Disconnect
 Disconnected

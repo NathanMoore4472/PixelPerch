@@ -722,3 +722,5 @@ OneDrive in the tray	トレイの OneDrive
 Its sync icon; off, it shows nowhere	同期アイコン。オフにするとどこにも表示されません
 Tray icons on the dock	ドックのトレイ アイコン
 The rest wait under the arrow. 0: as Windows chooses	残りは矢印の下に入ります。0: Windows の選択どおり
+Dev builds	開発版
+Also offer builds of the dev branch: newer, less tried	dev ブランチのビルドも提案します: より新しく、検証は少なめ

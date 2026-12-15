@@ -722,3 +722,5 @@ OneDrive in the tray	트레이의 OneDrive
 Its sync icon; off, it shows nowhere	동기화 아이콘. 끄면 어디에도 표시되지 않습니다
 Tray icons on the dock	독의 트레이 아이콘
 The rest wait under the arrow. 0: as Windows chooses	나머지는 화살표 아래에 있습니다. 0: Windows가 고른 대로
+Dev builds	개발 빌드
+Also offer builds of the dev branch: newer, less tried	dev 브랜치의 빌드도 제안합니다: 더 새롭지만 덜 검증됨

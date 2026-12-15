@@ -722,3 +722,5 @@ OneDrive in the tray	Tepside OneDrive
 Its sync icon; off, it shows nowhere	Eşitleme simgesi; kapalıyken hiçbir yerde görünmez
 Tray icons on the dock	Dock'taki tepsi simgeleri
 The rest wait under the arrow. 0: as Windows chooses	Gerisi okun altında bekler. 0: Windows'un seçtiği gibi
+Dev builds	Geliştirme sürümleri
+Also offer builds of the dev branch: newer, less tried	dev dalının sürümlerini de öner: daha yeni, daha az denenmiş

@@ -722,3 +722,5 @@ OneDrive in the tray	ट्रे में OneDrive
 Its sync icon; off, it shows nowhere	इसका सिंक आइकन; बंद होने पर कहीं नहीं दिखता
 Tray icons on the dock	डॉक पर ट्रे आइकन
 The rest wait under the arrow. 0: as Windows chooses	बाकी तीर के नीचे रहते हैं। 0: जैसा Windows चुने
+Dev builds	डेव बिल्ड
+Also offer builds of the dev branch: newer, less tried	dev ब्रांच के बिल्ड भी दिखाएँ: नए, कम परखे हुए
