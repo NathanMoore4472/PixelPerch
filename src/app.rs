@@ -43,7 +43,7 @@ use crate::render::island::IslandVisual;
 use crate::search::panel::SearchAction;
 use crate::taskbar::{self, clock};
 use crate::tools::{self, News, capture, picker::{self, Picked, Picker}};
-use crate::ui::hit::{Action, HitRegion, drag_action, drag_out, hit_test};
+use crate::ui::hit::{Action, HOVER_MS, HitRegion, drag_action, drag_out, hit_test, hover_radius, hover_region, hover_strength};
 use crate::ui::painter::{Align, Painter, TextCache, TextStyle, draw_on};
 use crate::ui::tabs::{TAB_ROW_HEIGHT, TabSlide, TabWheel, draw_tabs, draw_update, step_tab};
 use crate::ui::touch::{self, Lift, TouchDrag};
@@ -120,6 +120,8 @@ const WHEEL_NOTCH: i32 = 120;
 /// Content fades: out fast when closing, in once the shape has mostly grown.
 const FADE_OUT_MS: i64 = 90;
 const FADE_IN_MS: i64 = 160;
+/// How much a hovered button lightens, at full strength (of 255).
+const HOVER_ALPHA: u8 = 0x18;
 const FADE_IN_DELAY_MS: i64 = 90;
 
 pub struct App {
@@ -154,6 +156,8 @@ pub struct App {
     panels: Vec<Box<dyn Panel>>,
     active: usize,
     hits: Vec<HitRegion>,
+    /// What the pointer lights up in the open island, and since when (ms).
+    hover: Option<(RectF, u64)>,
     /// The seek bar being dragged (DIP rect), while the button is down.
     /// A slider or seek bar being dragged: its rect and its action.
     dragging: Option<(RectF, Action)>,
@@ -349,7 +353,7 @@ fn idle_fit(w: f32, tw: f32, dw: f32, mark: f32) -> (f32, bool) {
     ((room / (tw + mark)).min(1.0), false)
 }
 
-fn make_panel(id: PanelId, tx: &EventSender) -> Box<dyn Panel> {
+fn make_panel(id: PanelId, tx: &EventSender, cfg: &Config) -> Box<dyn Panel> {
     match id {
         PanelId::Music => Box::new(MusicPanel::new(tx.clone())),
         PanelId::Ai => Box::new(crate::ai::panel::AiPanel::default()),
@@ -366,6 +370,7 @@ fn make_panel(id: PanelId, tx: &EventSender) -> Box<dyn Panel> {
         PanelId::Clipboard => Box::new(crate::clipboard::panel::ClipPanel::new()),
         PanelId::Notifications => Box::new(crate::notifications::panel::NotifPanel::new(tx)),
         PanelId::Controls => Box::new(crate::controls::panel::ControlsPanel::new()),
+        PanelId::MyTools => Box::new(crate::mytools::panel::MyToolsPanel::new(tx.clone(), &cfg.mytools.folder)),
     }
 }
 
@@ -402,11 +407,11 @@ fn tray_visible(cfg: &Config) -> bool {
 
 /// Builds panels in config order, reusing existing ones (they keep their
 /// state and background services).
-fn arrange_panels(ids: &[PanelId], mut old: Vec<Box<dyn Panel>>, tx: &EventSender) -> Vec<Box<dyn Panel>> {
+fn arrange_panels(ids: &[PanelId], mut old: Vec<Box<dyn Panel>>, tx: &EventSender, cfg: &Config) -> Vec<Box<dyn Panel>> {
     ids.iter()
         .map(|id| match old.iter().position(|p| p.id() == *id) {
             Some(i) => old.swap_remove(i),
-            None => make_panel(*id, tx),
+            None => make_panel(*id, tx, cfg),
         })
         .collect()
 }
@@ -432,7 +437,7 @@ impl App {
         let taskbar_created = unsafe { RegisterWindowMessageW(w!("TaskbarCreated")) };
         crate::calendar::feeds::set_notes(cfg.calendar.notes);
         crate::music::session::set_player(&cfg.music.player);
-        let panels = arrange_panels(&panel_ids(&cfg), Vec::new(), &tx);
+        let panels = arrange_panels(&panel_ids(&cfg), Vec::new(), &tx, &cfg);
         config::watch::spawn(config::data_dir(), tx.clone());
         let mut app = App {
             cfg: ConfigHolder { current: cfg },
@@ -460,6 +465,7 @@ impl App {
             panels,
             active: 0,
             hits: Vec::new(),
+            hover: None,
             dragging: None,
             recheck_looks: 0,
             tab_drag: None,
@@ -962,6 +968,7 @@ impl App {
         // Without a picture there is no colour of its own to take.
         self.follow_music_colour(live.as_ref().filter(|l| l.art.is_some()).map(|l| l.color));
         let clock_on = self.cfg.current.music.clock;
+        let hover = self.hover.map(|(r, since)| (r, hover_strength(Self::now_ms().saturating_sub(since))));
         let panels = &mut self.panels;
         let mut hits = Vec::new();
         let res = draw_on(self.visual.content_surface(), &self.dev.dwrite, &self.text, &theme, self.monitor.scale, |p| {
@@ -972,6 +979,13 @@ impl App {
                         draw_update(p, full, order.len(), &mut hits);
                     }
                     panels[active].draw(p, area, &mut hits);
+                    // A light wash over what the pointer is on, while it is still there.
+                    if let Some((r, strength)) = hover
+                        && hits.iter().any(|h| h.rect == r)
+                    {
+                        let a = (HOVER_ALPHA as f32 * strength).round() as u8;
+                        p.round_rect(r, hover_radius(r), crate::config::Rgba(theme.text.0, theme.text.1, theme.text.2, a));
+                    }
                 }
                 SizeClass::Slim => {
                     // No room for art here: the line may glow in the music's colour.
@@ -1037,7 +1051,8 @@ impl App {
     fn update_tick(&self) {
         let want = if self.size == SizeClass::Expanded {
             let panel = self.panels[self.active].tick_ms();
-            if self.tab_slide.running() { Some(panel.unwrap_or(16).min(16)) } else { panel }
+            let fading = self.hover.is_some_and(|(_, since)| Self::now_ms().saturating_sub(since) < HOVER_MS);
+            if self.tab_slide.running() || fading { Some(panel.unwrap_or(16).min(16)) } else { panel }
         } else {
             None
         };
@@ -1121,9 +1136,21 @@ impl App {
         let _ = self.visual.fade_content(1.0, FADE_IN_MS, FADE_IN_DELAY_MS);
     }
 
+    /// Lights up `r` (or nothing), fading in from now.
+    fn set_hover(&mut self, r: Option<RectF>) {
+        if self.hover.map(|(h, _)| h) == r {
+            return;
+        }
+        self.hover = r.map(|r| (r, Self::now_ms()));
+        if self.size == SizeClass::Expanded {
+            self.redraw();
+        }
+    }
+
     fn collapse(&mut self) {
         self.collapse_pending = false;
         self.held_until = None;
+        self.hover = None;
         if self.size != SizeClass::Expanded {
             return;
         }
@@ -1384,6 +1411,7 @@ impl App {
             | AppEvent::ClipboardChanged
             | AppEvent::Notifications(_)
             | AppEvent::NotificationAccess(_)
+            | AppEvent::MyTools(_)
             | AppEvent::Controls(_) => self.route_to_panels(&e),
             AppEvent::Volume { .. }
             | AppEvent::MicMuted(_)
@@ -1479,7 +1507,7 @@ impl App {
             self.tab_slide = TabSlide::default();
             let active_id = old_order.get(self.active).copied();
             let old = std::mem::take(&mut self.panels);
-            self.panels = arrange_panels(&new_order, old, &self.tx);
+            self.panels = arrange_panels(&new_order, old, &self.tx, &self.cfg.current);
             self.active = active_id.and_then(|id| self.panels.iter().position(|p| p.id() == id)).unwrap_or(0);
         }
         self.update_foreground_watch();
@@ -2066,10 +2094,16 @@ impl App {
                     let _ = KillTimer(Some(self.hwnd()), TIMER_COLLAPSE);
                 }
                 self.track_leave();
+                if self.size == SizeClass::Expanded {
+                    let (x, y) = self.dip_from_lparam(lparam);
+                    let (w, h) = island_size_dip(&self.cfg.current.island, self.size);
+                    self.set_hover(hover_region(&self.hits, x, y, RectF { x: 0.0, y: 0.0, w, h }));
+                }
                 Some(LRESULT(0))
             }
             WM_MOUSELEAVE => {
                 self.tracking_leave = false;
+                self.set_hover(None);
                 self.schedule_collapse();
                 Some(LRESULT(0))
             }

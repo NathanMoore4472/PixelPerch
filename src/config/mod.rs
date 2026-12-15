@@ -215,15 +215,16 @@ impl Default for Theme {
 }
 
 /// Every tab, in the usual order.
-pub const PANELS: [&str; 15] = [
+pub const PANELS: [&str; 16] = [
     "music", "search", "ai", "calendar", "todo", "notes", "widgets", "wallpapers", "tools", "shelf", "taskmgr", "screentime", "clipboard", "notifications", "controls",
+    "mytools",
 ];
 
 /// Which tabs there were when `panels` was written.
-pub const PANELS_VERSION: u32 = 2;
+pub const PANELS_VERSION: u32 = 3;
 
 /// Tabs that came later, and with which version.
-const LATER_PANELS: [(&str, u32); 4] = [("notes", 1), ("shelf", 1), ("screentime", 1), ("todo", 2)];
+const LATER_PANELS: [(&str, u32); 5] = [("notes", 1), ("shelf", 1), ("screentime", 1), ("todo", 2), ("mytools", 3)];
 
 /// `list` with the tab `name` after the one it usually comes after (or the
 /// next one before that which is there).
@@ -323,6 +324,15 @@ pub struct MusicCfg {
     pub icons_only: bool,
     /// The time between the cover and the bars on the closed island (#57).
     pub clock: bool,
+}
+
+/// The My tools tab: the folder with its `widgets` and `status` folders.
+/// Empty: the standalone Island app's folder when it has one, else
+/// `data\mytools`.
+#[derive(Clone, Debug, PartialEq, Deserialize, Default)]
+#[serde(default, deny_unknown_fields)]
+pub struct MyToolsCfg {
+    pub folder: String,
 }
 
 /// The AI tab (#27): which of the well-known assistants it shows, and the
@@ -788,6 +798,7 @@ pub struct Config {
     pub preview: PreviewCfg,
     pub screenshots: ScreenshotsCfg,
     pub ai: AiCfg,
+    pub mytools: MyToolsCfg,
 }
 
 impl Default for Config {
@@ -812,6 +823,7 @@ impl Default for Config {
             preview: PreviewCfg::default(),
             screenshots: ScreenshotsCfg::default(),
             ai: AiCfg::default(),
+            mytools: MyToolsCfg::default(),
         };
         c.add_builtin_themes();
         c
@@ -977,6 +989,12 @@ mod tests {
     }
 
     #[test]
+    fn my_tools_has_its_own_folder_when_one_is_set() {
+        assert_eq!(MyToolsCfg::default().folder, "");
+        assert_eq!(parse("[mytools]\nfolder = 'C:\\tools'\n").unwrap().mytools.folder, "C:\\tools");
+    }
+
+    #[test]
     fn the_song_popup_is_on_and_can_be_switched_off() {
         assert!(PopupsCfg::default().song);
         assert!(!parse("[popups]\nsong = false\n").unwrap().popups.song);
@@ -1088,10 +1106,11 @@ speed = \"quick\"
     #[test]
     fn new_tabs_join_an_older_list_once() {
         let panels = |text: &str| parse(text).unwrap().panels;
-        assert_eq!(panels("panels = [\"controls\", \"calendar\", \"clipboard\"]"), ["controls", "calendar", "todo", "notes", "shelf", "screentime", "clipboard"]);
-        assert_eq!(panels("panels = [\"music\", \"tools\"]"), ["music", "todo", "notes", "tools", "shelf", "screentime"]);
-        assert_eq!(panels("panels = [\"music\", \"tools\"]\npanels_version = 1"), ["music", "todo", "tools"]);
-        assert_eq!(panels("panels = [\"music\", \"tools\"]\npanels_version = 2"), ["music", "tools"]);
+        assert_eq!(panels("panels = [\"controls\", \"calendar\", \"clipboard\"]"), ["controls", "mytools", "calendar", "todo", "notes", "shelf", "screentime", "clipboard"]);
+        assert_eq!(panels("panels = [\"music\", \"tools\"]"), ["music", "todo", "notes", "tools", "shelf", "screentime", "mytools"]);
+        assert_eq!(panels("panels = [\"music\", \"tools\"]\npanels_version = 1"), ["music", "todo", "tools", "mytools"]);
+        assert_eq!(panels("panels = [\"music\", \"tools\"]\npanels_version = 2"), ["music", "tools", "mytools"]);
+        assert_eq!(panels("panels = [\"music\", \"tools\"]\npanels_version = 3"), ["music", "tools"]);
     }
 
     #[test]

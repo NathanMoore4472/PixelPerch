@@ -73,7 +73,7 @@ comments and order stay.
 | `app.rs`, `layout.rs`, `presence.rs`, `monitors.rs` | the island: sizes, when it hides, goes slim or opens, which screen |
 | `window/` | the overlay window, tray icon, hotkeys, keyboard hooks, watching other windows |
 | `render/`, `ui/` | compositor visuals, devices, pictures; painter, tabs, text field, logos |
-| `music/`, `search/`, `ai/`, `calendar/` (with reminders), `todo/`, `notes/`, `widgets/`, `wallpaper/`, `tools/`, `shelf/`, `taskmgr/`, `screentime/`, `clipboard/`, `notifications/`, `controls/` | one per tab |
+| `music/`, `search/`, `ai/`, `calendar/` (with reminders), `todo/`, `notes/`, `widgets/`, `wallpaper/`, `tools/`, `shelf/`, `taskmgr/`, `screentime/`, `clipboard/`, `notifications/`, `controls/`, `mytools/` | one per tab |
 | `popups/` | volume, brightness, Caps Lock and so on, and keeping Windows' own popups away |
 | `preview/` | Space on a file in Explorer |
 | `taskbar/` | the dock |
@@ -279,6 +279,19 @@ it.
   `IApplicationDocumentLists` where it goes, the files read only on a
   right-click, and no section at all when one can't be read) and previews
   through Windows' own preview handlers, out of process (#117).
+
+## This fork
+
+- **My tools** (`src/mytools/`): widget files and statuses in a folder, the
+  same as the standalone Island app's. Statuses are fetched only while the tab
+  is open (`Fetcher`); the folder is watched by change notifications while the
+  tab is on (`Watcher`), for statuses that pop up.
+- **Hover**: the open island lightens the region under the pointer
+  (`ui::hit::hover_region`), fading in over `HOVER_MS`. Sliders and regions
+  covering much of the tab are left alone.
+- **Song popup** (`popups.song`) and the classic Sound dialog button in Quick
+  Controls.
+- `.github/workflows/build.yml` builds the exe on GitHub for every push.
 
 ## Style
 

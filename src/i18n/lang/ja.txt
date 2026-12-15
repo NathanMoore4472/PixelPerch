@@ -712,3 +712,9 @@ When a network connects or disconnects	ネットワークの接続時と切断�
 Bluetooth devices disconnecting	Bluetooth デバイスの切断
 A new song drops down from the island	新しい曲がアイランドから表示されます
 Song changes	曲の切り替え
+My tools	マイ ツール
+No tools yet	ツールはまだありません
+Put a widget file in the widgets folder, or let a tool write its status.	widgets フォルダーにウィジェット ファイルを置くか、ツールに状態を書き込ませてください。
+Widget file errors	ウィジェット ファイルのエラー
+Couldn't start it	起動できませんでした
+Didn't answer in time	時間内に応答がありませんでした

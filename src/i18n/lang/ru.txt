@@ -712,3 +712,9 @@ When a network connects or disconnects	Когда сеть подключает�
 Bluetooth devices disconnecting	Отключение устройств Bluetooth
 A new song drops down from the island	Новый трек выпадает из острова
 Song changes	Смена трека
+My tools	Мои инструменты
+No tools yet	Инструментов пока нет
+Put a widget file in the widgets folder, or let a tool write its status.	Положите файл виджета в папку widgets или дайте инструменту записать своё состояние.
+Widget file errors	Ошибки в файлах виджетов
+Couldn't start it	Не удалось запустить
+Didn't answer in time	Не ответил вовремя

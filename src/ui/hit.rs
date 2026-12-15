@@ -25,6 +25,7 @@ pub enum Action {
     Tool(crate::tools::panel::ToolAction),
     Shelf(crate::shelf::panel::ShelfAction),
     Time(crate::screentime::panel::TimeAction),
+    MyTools(crate::mytools::panel::MyToolsAction),
     /// Opens an assistant from the AI tab.
     Ai(usize),
     /// One of the places the empty Music tab offers.
@@ -76,9 +77,58 @@ pub fn hit_test(regions: &[HitRegion], x: f32, y: f32) -> Option<&HitRegion> {
     regions.iter().rev().find(|r| r.rect.contains(x, y))
 }
 
+/// How long a hover takes to show fully.
+pub const HOVER_MS: u64 = 140;
+
+/// What the pointer at (x, y) lights up in `area`: something to click. Not
+/// a slider or seek bar (they show their own state) and not a region that
+/// covers much of the area (it would wash it all out).
+pub fn hover_region(regions: &[HitRegion], x: f32, y: f32, area: RectF) -> Option<RectF> {
+    let h = hit_test(regions, x, y)?;
+    let slider = h.drag && drag_out(&h.action).is_none();
+    let big = h.rect.w * h.rect.h > area.w * area.h * 0.3;
+    (!slider && !big).then_some(h.rect)
+}
+
+/// How strongly a hover shows `age_ms` after it began, 0..=1: quick at
+/// first, then settling.
+pub fn hover_strength(age_ms: u64) -> f32 {
+    let t = (age_ms as f32 / HOVER_MS as f32).min(1.0);
+    1.0 - (1.0 - t).powi(3)
+}
+
+/// Corners for a hover: round for small square buttons, else soft corners.
+pub fn hover_radius(r: RectF) -> f32 {
+    if r.w <= r.h * 1.25 && r.h <= 44.0 { r.w.min(r.h) / 2.0 } else { (r.h / 2.0).min(10.0) }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_hover_lights_buttons_but_not_sliders_or_whole_areas() {
+        use crate::controls::panel::{CtlAction, Slider};
+        let area = RectF { x: 0.0, y: 0.0, w: 500.0, h: 200.0 };
+        let button = HitRegion { rect: RectF { x: 10.0, y: 10.0, w: 28.0, h: 28.0 }, action: Action::Update, drag: false };
+        let slider = HitRegion { rect: RectF { x: 50.0, y: 10.0, w: 200.0, h: 16.0 }, action: Action::Ctl(CtlAction::Slider(Slider::Volume)), drag: true };
+        let clip = HitRegion { rect: RectF { x: 10.0, y: 60.0, w: 200.0, h: 30.0 }, action: Action::Clip(crate::clipboard::panel::ClipAction::Copy(1)), drag: true };
+        let whole = HitRegion { rect: area, action: Action::Update, drag: false };
+        let regions = [whole, button.clone(), slider, clip.clone()];
+        assert_eq!(hover_region(&regions, 20.0, 20.0, area), Some(button.rect));
+        assert_eq!(hover_region(&regions, 60.0, 15.0, area), None, "a slider");
+        assert_eq!(hover_region(&regions, 20.0, 70.0, area), Some(clip.rect), "dragged out, but clicked too");
+        assert_eq!(hover_region(&regions, 400.0, 150.0, area), None, "the whole area");
+    }
+
+    #[test]
+    fn a_hover_eases_in_and_rounds_like_its_button() {
+        assert_eq!(hover_strength(0), 0.0);
+        assert!(hover_strength(HOVER_MS / 2) > 0.5, "quick at first");
+        assert_eq!(hover_strength(HOVER_MS * 3), 1.0);
+        assert_eq!(hover_radius(RectF { x: 0.0, y: 0.0, w: 28.0, h: 28.0 }), 14.0);
+        assert_eq!(hover_radius(RectF { x: 0.0, y: 0.0, w: 200.0, h: 38.0 }), 10.0);
+    }
     use crate::layout::RectF;
     use crate::panels::PanelId;
 

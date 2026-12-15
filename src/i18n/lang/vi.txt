@@ -712,3 +712,9 @@ When a network connects or disconnects	Khi mạng được kết nối hoặc ng
 Bluetooth devices disconnecting	Thiết bị Bluetooth ngắt kết nối
 A new song drops down from the island	Bài hát mới trượt xuống từ island
 Song changes	Khi đổi bài hát
+My tools	Công cụ của tôi
+No tools yet	Chưa có công cụ nào
+Put a widget file in the widgets folder, or let a tool write its status.	Đặt một tệp widget vào thư mục widgets, hoặc để một công cụ ghi trạng thái của nó.
+Widget file errors	Lỗi trong tệp widget
+Couldn't start it	Không thể khởi chạy
+Didn't answer in time	Không phản hồi kịp

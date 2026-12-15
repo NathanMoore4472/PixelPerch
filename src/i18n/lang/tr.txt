@@ -712,3 +712,9 @@ When a network connects or disconnects	Bir ağa bağlanıldığında veya bağla
 Bluetooth devices disconnecting	Bluetooth cihazlarının bağlantısı kesildiğinde
 A new song drops down from the island	Yeni şarkı adadan aşağı açılır
 Song changes	Şarkı değişince
+My tools	Araçlarım
+No tools yet	Henüz araç yok
+Put a widget file in the widgets folder, or let a tool write its status.	widgets klasörüne bir pencere öğesi dosyası koyun veya bir aracın durumunu yazmasına izin verin.
+Widget file errors	Pencere öğesi dosyası hataları
+Couldn't start it	Başlatılamadı
+Didn't answer in time	Zamanında yanıt vermedi

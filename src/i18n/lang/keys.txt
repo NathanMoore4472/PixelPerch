@@ -110,6 +110,7 @@ Couldn't be opened
 Couldn't keep a copy of your own wallpaper, so nothing was changed
 Couldn't save the picture
 Couldn't save the picture: {}
+Couldn't start it
 Counts an app's new notifications on its icon
 Ctrl+Print Screen
 Ctrl+Shift+S
@@ -124,6 +125,7 @@ Default apps
 Delete it?
 Delete settings and history too
 Desktop PCs only
+Didn't answer in time
 Disconnect
 Disconnected
 Display
@@ -286,6 +288,7 @@ Multitasking
 Music
 Muted
 Muted apps
+My tools
 NET
 Narrator
 Nature
@@ -317,6 +320,7 @@ No paired devices
 No place by that name
 No screenshot
 No sound device
+No tools yet
 No wireless displays found
 None. Use the bell-off button on a notification to mute its app.
 None. Use the button on a clipboard item to skip its app.
@@ -416,6 +420,7 @@ Privacy and security
 Project
 Project page
 Push the pointer against the edge to bring the dock back
+Put a widget file in the widgets folder, or let a tool write its status.
 Quick
 Quick Controls
 Quick settings
@@ -628,6 +633,7 @@ Wi-Fi
 Wi-Fi is off
 Wi-Fi or cable; a click shows how fast it is
 Wider while music plays, with the title and artist beside the cover
+Widget file errors
 Widgets
 Windows
 Windows Security

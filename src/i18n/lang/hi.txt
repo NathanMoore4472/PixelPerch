@@ -712,3 +712,9 @@ When a network connects or disconnects	जब कोई नेटवर्क �
 Bluetooth devices disconnecting	ब्लूटूथ डिवाइस डिस्कनेक्ट होने पर
 A new song drops down from the island	नया गाना आइलैंड से नीचे आता है
 Song changes	गाना बदलने पर
+My tools	मेरे टूल्स
+No tools yet	अभी कोई टूल नहीं
+Put a widget file in the widgets folder, or let a tool write its status.	widgets फ़ोल्डर में एक विजेट फ़ाइल रखें, या किसी टूल को अपनी स्थिति लिखने दें।
+Widget file errors	विजेट फ़ाइल में त्रुटियाँ
+Couldn't start it	शुरू नहीं हो सका
+Didn't answer in time	समय पर जवाब नहीं मिला

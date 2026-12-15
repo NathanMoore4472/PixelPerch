@@ -712,3 +712,9 @@ When a network connects or disconnects	Wenn ein Netzwerk verbunden oder getrennt
 Bluetooth devices disconnecting	Bluetooth-Geräte werden getrennt
 A new song drops down from the island	Ein neuer Song klappt kurz aus der Insel herunter
 Song changes	Songwechsel
+My tools	Meine Tools
+No tools yet	Noch keine Tools
+Put a widget file in the widgets folder, or let a tool write its status.	Lege eine Widget-Datei in den Ordner „widgets“, oder lass ein Tool seinen Status schreiben.
+Widget file errors	Fehler in Widget-Dateien
+Couldn't start it	Konnte nicht gestartet werden
+Didn't answer in time	Keine Antwort rechtzeitig

@@ -18,6 +18,7 @@ mod kept;
 mod layout;
 mod log;
 mod monitors;
+mod mytools;
 mod music;
 mod net;
 mod panels;

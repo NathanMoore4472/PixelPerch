@@ -195,6 +195,32 @@ the tiles for the second page. What your PC doesn't have, such as Wi-Fi on a
 desktop with a cable, is grey and comes last. Beside the sound output, the
 equaliser button opens Windows' classic Sound dialog.
 
+### My tools
+
+Your own tools, each with its status, its choices and its buttons. A tool is
+a small JSON file in a `widgets` folder, and its status is either written by
+the tool into a `status` folder or fetched by the tab while it is open (by
+running a command, or by seeing whether a program runs). A status that asks
+for it, or a change the widget watches, drops down from the island.
+
+The folder is `[mytools] folder` in config.toml. Without it, the tab uses the
+standalone Island app's folder when it has one, else `data\mytools`.
+
+```json
+{
+  "id": "q20i", "title": "Q20i", "icon": "headphones",
+  "status": { "provider": "command", "run": "powershell.exe", "args": "-File status.ps1", "intervalSeconds": 60 },
+  "choices": { "options": [ { "label": "Music", "value": "Music", "run": "..." } ] },
+  "actions": [ { "label": "Sound settings", "icon": "settings", "run": "mmsys.cpl" } ],
+  "toolbar": [ { "label": "Next", "icon": "next", "key": "media_next" } ],
+  "announce": { "on": "value" }
+}
+```
+
+A tool can also appear by itself, with no widget file: it writes
+`status\<id>.json`, such as `{"title": "Backup", "text": "Done", "level": "ok", "announce": true}`.
+Levels are `ok`, `info`, `warn`, `error` and `idle`.
+
 ## The dock
 
 ![The dock](docs/pictures/dock.png)

@@ -27,6 +27,8 @@ pub enum PanelId {
     Clipboard,
     Notifications,
     Controls,
+    /// The user's own tools, from widget files (fork).
+    MyTools,
 }
 
 impl PanelId {
@@ -47,6 +49,7 @@ impl PanelId {
             PanelId::Clipboard => "clipboard",
             PanelId::Notifications => "notifications",
             PanelId::Controls => "controls",
+            PanelId::MyTools => "mytools",
         }
     }
 
@@ -67,6 +70,7 @@ impl PanelId {
             "clipboard" => Some(PanelId::Clipboard),
             "notifications" => Some(PanelId::Notifications),
             "controls" => Some(PanelId::Controls),
+            "mytools" => Some(PanelId::MyTools),
             _ => None,
         }
     }
@@ -89,6 +93,7 @@ impl PanelId {
             PanelId::Clipboard => k!("Clipboard"),
             PanelId::Notifications => k!("Notifications"),
             PanelId::Controls => k!("Quick Controls"),
+            PanelId::MyTools => k!("My tools"),
         }
     }
 
@@ -110,6 +115,7 @@ impl PanelId {
             PanelId::Clipboard => '\u{E77F}',
             PanelId::Notifications => '\u{EA8F}',
             PanelId::Controls => '\u{E713}',
+            PanelId::MyTools => '\u{EA86}',
         }
     }
 }

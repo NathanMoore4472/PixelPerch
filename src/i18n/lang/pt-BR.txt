@@ -712,3 +712,9 @@ When a network connects or disconnects	Quando uma rede se conecta ou se desconec
 Bluetooth devices disconnecting	Dispositivos Bluetooth desconectando
 A new song drops down from the island	Uma nova música desce da ilha
 Song changes	Troca de música
+My tools	Minhas ferramentas
+No tools yet	Nenhuma ferramenta ainda
+Put a widget file in the widgets folder, or let a tool write its status.	Coloque um arquivo de widget na pasta widgets, ou deixe uma ferramenta escrever seu status.
+Widget file errors	Erros em arquivos de widget
+Couldn't start it	Não foi possível iniciar
+Didn't answer in time	Não respondeu a tempo

@@ -712,3 +712,9 @@ When a network connects or disconnects	网络连接或断开时
 Bluetooth devices disconnecting	蓝牙设备断开连接
 A new song drops down from the island	新歌曲会从灵动岛下拉显示
 Song changes	切换歌曲
+My tools	我的工具
+No tools yet	还没有工具
+Put a widget file in the widgets folder, or let a tool write its status.	在 widgets 文件夹中放入小组件文件，或让工具写入它的状态。
+Widget file errors	小组件文件错误
+Couldn't start it	无法启动
+Didn't answer in time	未及时响应

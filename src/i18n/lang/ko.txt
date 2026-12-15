@@ -712,3 +712,9 @@ When a network connects or disconnects	네트워크가 연결되거나 끊길 �
 Bluetooth devices disconnecting	Bluetooth 장치 연결 끊김
 A new song drops down from the island	새 노래가 아일랜드에서 내려옵니다
 Song changes	노래 변경
+My tools	내 도구
+No tools yet	아직 도구가 없습니다
+Put a widget file in the widgets folder, or let a tool write its status.	widgets 폴더에 위젯 파일을 넣거나, 도구가 상태를 기록하게 하세요.
+Widget file errors	위젯 파일 오류
+Couldn't start it	시작할 수 없습니다
+Didn't answer in time	제시간에 응답하지 않았습니다
