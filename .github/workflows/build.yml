@@ -1,0 +1,36 @@
+# Builds pixelperch.exe on GitHub's Windows machines for every push, so no
+# Rust is needed on the PC. The exe is under the run's "Artifacts". Run it
+# as is, or rename it to PixelPerch-Setup.exe to get the install window.
+name: Build
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Windows build
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build
+        run: cargo build --release
+
+      - name: Keep the exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: pixelperch-build-${{ github.run_number }}
+          path: target/release/pixelperch.exe
+          if-no-files-found: error
+
+      # After the upload, so a test that needs a real desktop can't hold back the exe.
+      - name: Test
+        run: cargo test --quiet
