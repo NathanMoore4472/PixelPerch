@@ -296,7 +296,7 @@ it.
   Windows' choice. `taskbar.onedrive = false` leaves OneDrive's icon out
   everywhere (`tray::is_onedrive`).
 - `.github/workflows/build.yml` builds the exe on GitHub for every push. On
-  `song-popup` it numbers it (upstream patch x 1000 + run), signs it with the
+  `main` it numbers it (upstream patch x 1000 + run), signs it with the
   fork's own update key (secret `UPDATE_KEY`; public half in
   `res\update-key.txt`) and publishes a release, which is where this fork's
   updater looks (`PIXELPERCH_FEED`). The upstream key stays only as

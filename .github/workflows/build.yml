@@ -17,7 +17,7 @@ permissions:
   contents: write
 
 env:
-  RELEASE_BRANCH: song-popup
+  RELEASE_BRANCH: main
   PIXELPERCH_FEED: https://github.com/${{ github.repository }}/releases/latest/download/
 
 jobs:
