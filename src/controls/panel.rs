@@ -55,6 +55,8 @@ pub enum CtlAction {
     PickOutput(usize),
     /// Opens or closes the list of apps with their own levels.
     ShowApps,
+    /// Opens Windows' classic Sound dialog (devices, formats, communications).
+    ClassicSound,
     /// The tile's switch.
     Toggle(TileId),
     /// The tile's › part, or a tile that opens something.
@@ -312,8 +314,12 @@ const DOTS_W: f32 = 14.0;
 const ROW_H: f32 = 28.0;
 /// An app's row in the apps list: its name over its slider.
 const APP_ROW_H: f32 = 38.0;
-/// The button beside the output chip that opens the apps list.
+/// The buttons beside the output chip: the classic Sound dialog and the apps list.
 const APPS_BTN: f32 = 28.0;
+const ROW_BTN_GAP: f32 = 6.0;
+/// Windows' classic Sound dialog: what the new Settings page still lacks
+/// (device properties, formats, communications ducking). Every Windows has it.
+const CLASSIC_SOUND: &str = "mmsys.cpl";
 const DETAIL_ROW_H: f32 = 42.0;
 const HEAD_H: f32 = 30.0;
 const WHEEL_STEP: f32 = 42.0;
@@ -330,6 +336,7 @@ const GLYPH_SPEAKERS: char = '\u{E7F5}';
 const GLYPH_CHEVRON: char = '\u{E76C}';
 const GLYPH_BACK: char = '\u{E72B}';
 const GLYPH_APPS: char = '\u{E71D}';
+const GLYPH_EQUALIZER: char = '\u{E9E9}';
 const GLYPH_CHECK: char = '\u{E73E}';
 const GLYPH_GEAR: char = '\u{E713}';
 const GLYPH_REFRESH: char = '\u{E72C}';
@@ -429,6 +436,16 @@ fn flip(st: &mut ControlsState, id: TileId) -> Option<ControlAction> {
 
 fn percent(v: f32) -> String {
     format!("{}%", (v.clamp(0.0, 1.0) * 100.0).round() as i32)
+}
+
+/// The volume card's last row, starting at `y`: the output chip, then the
+/// classic Sound dialog's button and the apps list's, at the right.
+fn output_row(card: RectF, y: f32) -> (RectF, RectF, RectF) {
+    let buttons = 2.0 * (APPS_BTN + ROW_BTN_GAP);
+    let chip = RectF { x: card.x + CARD_PAD, y, w: card.w - 2.0 * CARD_PAD - buttons, h: CHIP_H };
+    let sound = RectF { x: chip.x + chip.w + ROW_BTN_GAP, w: APPS_BTN, ..chip };
+    let apps = RectF { x: sound.x + sound.w + ROW_BTN_GAP, w: APPS_BTN, ..chip };
+    (chip, sound, apps)
 }
 
 pub(crate) fn volume_glyph(level: f32, muted: bool) -> char {
@@ -566,14 +583,15 @@ impl ControlsPanel {
         heading(p, r, btn, tr("Volume"), has.then(|| percent(level)).as_deref());
         let bar = RectF { x: r.x + 14.0, y: btn.y + btn.h + ROW_GAP, w: r.w - 28.0, h: BAR_H };
         draw_slider(p, bar, level, has && !muted, Slider::Volume, has, hits);
-        let chip = RectF { x: r.x + CARD_PAD, y: bar.y + bar.h + ROW_GAP, w: r.w - 2.0 * CARD_PAD - APPS_BTN - 6.0, h: CHIP_H };
+        let (chip, sound, apps) = output_row(r, bar.y + bar.h + ROW_GAP);
         if chip.y + chip.h > r.y + r.h {
             return;
         }
-        let apps = RectF { x: chip.x + chip.w + 6.0, w: APPS_BTN, ..chip };
-        p.round_rect(apps, 12.0, fade(theme.text, 0x10));
-        p.icon(GLYPH_APPS, apps, 11.0, theme.subtext);
-        hits.push(HitRegion { rect: apps, action: Action::Ctl(CtlAction::ShowApps), drag: false });
+        for (rect, glyph, action) in [(sound, GLYPH_EQUALIZER, CtlAction::ClassicSound), (apps, GLYPH_APPS, CtlAction::ShowApps)] {
+            p.round_rect(rect, 12.0, fade(theme.text, 0x10));
+            p.icon(glyph, rect, 11.0, theme.subtext);
+            hits.push(HitRegion { rect, action: Action::Ctl(action), drag: false });
+        }
         let name = st.outputs.iter().find(|o| o.default).map_or(tr("No output device"), |o| o.name.as_str());
         p.round_rect(chip, 12.0, fade(theme.text, 0x10));
         p.icon(GLYPH_SPEAKERS, RectF { w: 26.0, ..chip }, 11.0, theme.subtext);
@@ -1137,6 +1155,10 @@ impl Panel for ControlsPanel {
                 self.act(ControlAction::Open("ms-settings:"));
                 false
             }
+            CtlAction::ClassicSound => {
+                self.act(ControlAction::Open(CLASSIC_SOUND));
+                false
+            }
         }
     }
 
@@ -1256,6 +1278,16 @@ mod tests {
         let got = merged(state(), Some((Slider::Brightness, 0.1)));
         assert_eq!(got.brightness, Some(0.1));
         assert_eq!(merged(state(), None), state());
+    }
+
+    #[test]
+    fn the_output_chip_and_its_two_buttons_share_the_row_without_overlapping() {
+        let card = RectF { x: 10.0, y: 0.0, w: 220.0, h: 100.0 };
+        let (chip, sound, apps) = output_row(card, 60.0);
+        assert!(chip.x + chip.w < sound.x && sound.x + sound.w < apps.x);
+        assert_eq!(apps.x + apps.w, card.x + card.w - CARD_PAD, "the apps button keeps its place at the right");
+        assert!([chip.y, sound.y, apps.y].iter().all(|y| *y == 60.0));
+        assert!(chip.w > 100.0, "room for the device's name");
     }
 
     #[test]

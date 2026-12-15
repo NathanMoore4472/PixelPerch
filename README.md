@@ -192,7 +192,8 @@ with a password, and videos Windows can't play, can't be converted.
 A click on a tile switches it. The **›** opens a page inside the island: Wi-Fi
 networks, Bluetooth devices, accessibility, projecting and casting. Scroll over
 the tiles for the second page. What your PC doesn't have, such as Wi-Fi on a
-desktop with a cable, is grey and comes last.
+desktop with a cable, is grey and comes last. Beside the sound output, the
+equaliser button opens Windows' classic Sound dialog.
 
 ## The dock
 
