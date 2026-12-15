@@ -109,9 +109,9 @@ in **Settings, General**.
 **Todo**: tasks to tick off. Write "pay rent friday" and it gets that day; overdue ones turn red, and done ones fold away under "3 done".
 
 **Popups**: volume, brightness, microphone, Caps Lock, Bluetooth devices,
-reminders and new notifications show in the island for a moment. A Wi-Fi
-network joined or left, and a Bluetooth device going away, can too: both are
-off at first, in **Settings, Popups**.
+reminders, new notifications and each new song (with its cover) show in the
+island for a moment. A Wi-Fi network joined or left, and a Bluetooth device
+going away, can too: both are off at first, in **Settings, Popups**.
 
 **Colours**: in **Settings, Appearance** there are several sets. "Wallpaper"
 takes its colour from your desktop picture and changes with it.

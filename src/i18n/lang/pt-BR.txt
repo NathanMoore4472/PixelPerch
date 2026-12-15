@@ -710,3 +710,5 @@ On the closed island, between the cover and the bars	Na ilha fechada, entre a ca
 Disconnected	Desconectado
 When a network connects or disconnects	Quando uma rede se conecta ou se desconecta
 Bluetooth devices disconnecting	Dispositivos Bluetooth desconectando
+A new song drops down from the island	Uma nova música desce da ilha
+Song changes	Troca de música

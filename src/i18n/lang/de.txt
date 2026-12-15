@@ -710,3 +710,5 @@ On the closed island, between the cover and the bars	Auf der geschlossenen Insel
 Disconnected	Getrennt
 When a network connects or disconnects	Wenn ein Netzwerk verbunden oder getrennt wird
 Bluetooth devices disconnecting	Bluetooth-Geräte werden getrennt
+A new song drops down from the island	Ein neuer Song klappt kurz aus der Insel herunter
+Song changes	Songwechsel

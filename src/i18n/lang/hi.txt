@@ -710,3 +710,5 @@ On the closed island, between the cover and the bars	बंद आइलैं�
 Disconnected	डिस्कनेक्ट हुआ
 When a network connects or disconnects	जब कोई नेटवर्क कनेक्ट या डिस्कनेक्ट हो
 Bluetooth devices disconnecting	ब्लूटूथ डिवाइस डिस्कनेक्ट होने पर
+A new song drops down from the island	नया गाना आइलैंड से नीचे आता है
+Song changes	गाना बदलने पर

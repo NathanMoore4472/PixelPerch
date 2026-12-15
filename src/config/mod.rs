@@ -297,12 +297,14 @@ pub struct PopupsCfg {
     /// A Wi-Fi network joined or left (#74). Off at first: waking from sleep
     /// leaves and joins it again.
     pub wifi: bool,
+    /// A new song starts: the island shows it for a moment, with its cover.
+    pub song: bool,
     pub duration_ms: u32,
 }
 
 impl Default for PopupsCfg {
     fn default() -> Self {
-        Self { volume: true, mic: true, caps_lock: true, brightness: true, bluetooth: true, bluetooth_gone: false, notifications: true, wifi: false, duration_ms: 1500 }
+        Self { volume: true, mic: true, caps_lock: true, brightness: true, bluetooth: true, bluetooth_gone: false, notifications: true, wifi: false, song: true, duration_ms: 1500 }
     }
 }
 
@@ -972,6 +974,12 @@ mod tests {
         assert!(PopupsCfg::default().bluetooth);
         // A device going away is new (#74): asked for, not given to everyone.
         assert!(!PopupsCfg::default().bluetooth_gone);
+    }
+
+    #[test]
+    fn the_song_popup_is_on_and_can_be_switched_off() {
+        assert!(PopupsCfg::default().song);
+        assert!(!parse("[popups]\nsong = false\n").unwrap().popups.song);
     }
 
     #[test]

@@ -710,3 +710,5 @@ On the closed island, between the cover and the bars	Trên đảo khi đóng, gi
 Disconnected	Đã ngắt kết nối
 When a network connects or disconnects	Khi mạng được kết nối hoặc ngắt kết nối
 Bluetooth devices disconnecting	Thiết bị Bluetooth ngắt kết nối
+A new song drops down from the island	Bài hát mới trượt xuống từ island
+Song changes	Khi đổi bài hát

@@ -1,5 +1,6 @@
 //! The music panel: art, title, artist, seek bar and transport buttons, plus
-//! the closed island's live activity (art + equaliser) while playing.
+//! the closed island's live activity (art + equaliser) while playing, and the
+//! popup that shows a new song as it starts.
 
 use crate::i18n::tr;
 use std::collections::VecDeque;
@@ -18,6 +19,7 @@ use crate::events::{AppEvent, EventSender};
 use crate::layout::RectF;
 use crate::log;
 use crate::panels::{Ctx, Live, Panel, PanelId};
+use crate::popups::PopupKind;
 use crate::render::image::decode_art;
 use crate::ui::brand::Brands;
 use crate::ui::hit::{Action, HitRegion};
@@ -72,6 +74,36 @@ fn lyric_note(on: bool, lines: Option<&Vec<LyricLine>>) -> Option<&'static str> 
     (on && lines.is_some_and(|l| l.is_empty())).then_some(NO_LYRICS)
 }
 const ON_ACCENT: Rgba = Rgba(0x10, 0x10, 0x12, 0xFF);
+/// How long after a song's popup its cover may still be added to it: apps
+/// often send the title first and the picture a moment later.
+const COVER_LATE_MS: u64 = 2500;
+
+/// A song: its title and who sings it.
+type SongKey = (String, String);
+
+/// Whether this snapshot starts a song worth showing in a popup. `seen` is
+/// the last song shown (or met at start), and is moved on when one is shown.
+/// The first song since PixelPerch started, a pause and play of the same
+/// song, and a song that is only cued up (not playing) are not shown.
+fn song_starts(seen: &mut Option<SongKey>, snap: Option<&MediaSnapshot>) -> bool {
+    let Some(s) = snap else { return false };
+    if s.title.trim().is_empty() {
+        return false;
+    }
+    let key = (s.title.clone(), s.artist.clone());
+    match seen {
+        None => {
+            *seen = Some(key);
+            false
+        }
+        Some(k) if *k == key => false,
+        Some(_) if !s.playing => false,
+        Some(_) => {
+            *seen = Some(key);
+            true
+        }
+    }
+}
 
 fn v(x: f32, y: f32) -> windows::Foundation::Numerics::Vector2 {
     windows::Foundation::Numerics::Vector2 { x, y }
@@ -355,6 +387,12 @@ pub struct MusicPanel {
     last: Option<empty::Last>,
     places: Vec<empty::Place>,
     brands: Brands,
+    /// The last song shown in a popup, or met at start.
+    song_seen: Option<SongKey>,
+    /// When that song's popup went up, and whether it had its cover.
+    song_shown: Option<(u64, bool)>,
+    /// Popups for the app to take (`take_popups`).
+    popups: Vec<PopupKind>,
 }
 
 impl MusicPanel {
@@ -377,6 +415,9 @@ impl MusicPanel {
             last: None,
             places: Vec::new(),
             brands: Brands::default(),
+            song_seen: None,
+            song_shown: None,
+            popups: Vec::new(),
         }
     }
 
@@ -468,6 +509,31 @@ impl MusicPanel {
             }
         }
         self.art_src = src;
+    }
+
+    /// A new song gets a popup (`popups.song`); its cover is added if it
+    /// arrives just after the title.
+    fn note_song(&mut self, enabled: bool) {
+        let starts = song_starts(&mut self.song_seen, self.snap.as_ref());
+        let Some(s) = self.snap.as_ref() else { return };
+        let now = now_ms();
+        let popup = || PopupKind::Song { title: s.title.clone(), artist: s.artist.clone(), art: self.art.clone() };
+        if starts {
+            if enabled {
+                self.popups.push(popup());
+                self.song_shown = Some((now, self.art.is_some()));
+            }
+            return;
+        }
+        let same = self.song_seen.as_ref().is_some_and(|(t, a)| *t == s.title && *a == s.artist);
+        if let Some((at, false)) = self.song_shown
+            && same
+            && self.art.is_some()
+            && now.saturating_sub(at) < COVER_LATE_MS
+        {
+            self.popups.push(popup());
+            self.song_shown = Some((at, true));
+        }
     }
 
     /// Optimistic local update so buttons feel instant; the next snapshot
@@ -652,6 +718,7 @@ impl Panel for MusicPanel {
                     self.places = empty::places(ctx.dev, &ctx.cfg.music.player, ctx.cfg.taskbar.pinned.as_deref().unwrap_or_default(), ctx.cfg.music.icons_only);
                 }
                 self.update_art(ctx);
+                self.note_song(ctx.cfg.popups.song);
                 self.maybe_fetch_lyrics(ctx);
                 self.refresh_volume();
                 true
@@ -686,6 +753,10 @@ impl Panel for MusicPanel {
         frame_interval(moving, age)
     }
 
+    fn take_popups(&mut self) -> Vec<PopupKind> {
+        std::mem::take(&mut self.popups)
+    }
+
     fn live(&self) -> Option<Live> {
         let s = self.snap.as_ref()?;
         if !s.playing {
@@ -705,6 +776,25 @@ impl Panel for MusicPanel {
 mod tests {
     use super::*;
     use crate::ui::painter::shot;
+
+    fn song(title: &str, playing: bool) -> MediaSnapshot {
+        MediaSnapshot { title: title.into(), artist: "M83".into(), playing, ..MediaSnapshot::default() }
+    }
+
+    #[test]
+    fn a_popup_comes_only_when_another_song_starts_playing() {
+        let mut seen = None;
+        assert!(!song_starts(&mut seen, Some(&song("Wait", true))), "the song playing at start");
+        assert!(!song_starts(&mut seen, Some(&song("Wait", false))), "paused");
+        assert!(!song_starts(&mut seen, Some(&song("Wait", true))), "playing again");
+        assert!(!song_starts(&mut seen, None), "the player closed");
+        assert!(!song_starts(&mut seen, Some(&song("Wait", true))), "opened on the same song");
+        assert!(!song_starts(&mut seen, Some(&song("Outro", false))), "cued up, not playing");
+        assert!(song_starts(&mut seen, Some(&song("Outro", true))), "now it plays");
+        assert!(!song_starts(&mut seen, Some(&song("Outro", true))), "once only");
+        assert!(song_starts(&mut seen, Some(&song("Midnight City", true))), "the next one");
+        assert!(!song_starts(&mut seen, Some(&song("  ", true))), "no title: nothing to show");
+    }
 
     #[test]
     fn no_lyrics_note_shows_only_after_a_lookup_found_none() {

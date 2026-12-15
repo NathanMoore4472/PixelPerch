@@ -3,6 +3,7 @@
 0 min
 1 event
 7 days
+A new song drops down from the island
 A note before events
 A thin strip at the end of the dock
 AI
@@ -478,6 +479,7 @@ Size
 Snow
 Solid when closed
 Some files are still in use: {}
+Song changes
 Song title on the closed island
 Sound
 Sound on the dock

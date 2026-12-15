@@ -710,3 +710,5 @@ On the closed island, between the cover and the bars	閉じたアイランドの
 Disconnected	切断されました
 When a network connects or disconnects	ネットワークの接続時と切断時
 Bluetooth devices disconnecting	Bluetooth デバイスの切断
+A new song drops down from the island	新しい曲がアイランドから表示されます
+Song changes	曲の切り替え

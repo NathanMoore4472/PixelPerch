@@ -1,5 +1,5 @@
 //! Short popups (volume, mic, caps lock, brightness, Bluetooth, errors,
-//! notifications), one at a time: levels and single words in a small pill,
+//! notifications, a new song), one at a time: levels and single words in a small pill,
 //! the rest at `SizeClass::Popup`.
 
 pub mod osd;
@@ -13,6 +13,7 @@ use crate::i18n::{tr, trf};
 use crate::config::Rgba;
 use crate::layout::{RectF, SizeClass};
 use crate::ui::painter::{Align, Painter, TextStyle};
+use windows::Win32::Graphics::Direct2D::ID2D1Bitmap1;
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum PopupKind {
@@ -34,12 +35,18 @@ pub enum PopupKind {
     Notification { app: String, title: String, aumid: String },
     /// Something the Tools tab has done (or couldn't do).
     Note { glyph: char, title: String, detail: String },
+    /// A new song started; its cover once the player has sent it.
+    Song { title: String, artist: String, art: Option<ID2D1Bitmap1> },
 }
 
 const ERROR_MS: u64 = 5000;
 const TIMER_MS: u64 = 8000;
 const REMINDER_MS: u64 = 12_000;
 const LONG_MS: u64 = 3000;
+/// Long enough to read a song's name and who sings it.
+const SONG_MS: u64 = 4000;
+/// The cover's corners in the song popup.
+const COVER_RADIUS: f32 = 10.0;
 
 impl PopupKind {
     /// How long this kind shows; `configured` is `popups.duration_ms`.
@@ -48,6 +55,7 @@ impl PopupKind {
             PopupKind::Error(_) => ERROR_MS,
             PopupKind::Timer { .. } => TIMER_MS,
             PopupKind::Reminder { .. } => REMINDER_MS,
+            PopupKind::Song { .. } => SONG_MS,
             PopupKind::Bluetooth { .. } | PopupKind::BluetoothGone { .. } | PopupKind::Wifi { .. } | PopupKind::Notification { .. } | PopupKind::Note { .. } => LONG_MS,
             _ => configured,
         }
@@ -57,7 +65,7 @@ impl PopupKind {
     pub fn size(&self) -> SizeClass {
         match self {
             PopupKind::Volume { .. } | PopupKind::Brightness(_) | PopupKind::Mic(_) | PopupKind::Caps(_) => SizeClass::Level,
-            PopupKind::Bluetooth { .. } | PopupKind::BluetoothGone { .. } | PopupKind::Wifi { .. } | PopupKind::Error(_) | PopupKind::Timer { .. } | PopupKind::Reminder { .. } | PopupKind::Notification { .. } | PopupKind::Note { .. } => {
+            PopupKind::Bluetooth { .. } | PopupKind::BluetoothGone { .. } | PopupKind::Wifi { .. } | PopupKind::Error(_) | PopupKind::Timer { .. } | PopupKind::Reminder { .. } | PopupKind::Notification { .. } | PopupKind::Note { .. } | PopupKind::Song { .. } => {
                 SizeClass::Popup
             },
         }
@@ -183,6 +191,7 @@ pub fn popup_content(k: &PopupKind) -> PopupContent {
         PopupKind::Reminder { what, when } => ('\u{E787}', what.clone(), when.clone(), None),
         PopupKind::Notification { app, title, .. } => ('\u{EA8F}', app.clone(), title.clone(), None),
         PopupKind::Note { glyph, title, detail } => (*glyph, title.clone(), detail.clone(), None),
+        PopupKind::Song { title, artist, .. } => ('\u{E8D6}', title.clone(), artist.clone(), None),
     };
     let muted = matches!(k, PopupKind::Volume { muted: true, .. });
     PopupContent { glyph, title, detail, level, muted }
@@ -222,9 +231,14 @@ pub fn draw(p: &mut Painter, r: RectF, k: &PopupKind) {
         PopupKind::Notification { aumid, .. } => crate::ui::app_icons::get(aumid),
         _ => None,
     };
-    match app {
-        Some(bmp) => p.scaled_image(&bmp, RectF { x: tile.x + 4.0, y: tile.y + 4.0, w: 32.0, h: 32.0 }),
-        None => {
+    let cover = match k {
+        PopupKind::Song { art, .. } => art.as_ref(),
+        _ => None,
+    };
+    match (app, cover) {
+        (Some(bmp), _) => p.scaled_image(&bmp, RectF { x: tile.x + 4.0, y: tile.y + 4.0, w: 32.0, h: 32.0 }),
+        (None, Some(bmp)) => p.image(bmp, tile, COVER_RADIUS),
+        (None, None) => {
             p.round_rect(tile, 12.0, Rgba(accent.0, accent.1, accent.2, 0x2E));
             p.icon(c.glyph, tile, 18.0, accent);
         }
@@ -270,6 +284,23 @@ mod tests {
         assert_eq!((c.title.as_str(), c.detail.as_str(), c.level), ("Buds", "Connected · 80%", None));
         let n = popup_content(&PopupKind::Bluetooth { name: "Mouse".into(), battery: None });
         assert_eq!(n.detail, "Connected");
+    }
+
+    #[test]
+    fn a_new_song_shows_its_name_and_artist_for_a_little_longer() {
+        let song = PopupKind::Song { title: "Midnight City".into(), artist: "M83".into(), art: None };
+        let c = popup_content(&song);
+        assert_eq!((c.glyph, c.title.as_str(), c.detail.as_str()), ('\u{E8D6}', "Midnight City", "M83"));
+        assert_eq!(song.size(), SizeClass::Popup);
+        let mut q = PopupQueue::default();
+        q.push(song.clone(), 0, 1500);
+        assert!(q.current(SONG_MS - 1).is_some());
+        assert!(q.current(SONG_MS + 1).is_none());
+        // The next song (or the cover arriving) takes its place.
+        let next = PopupKind::Song { title: "Wait".into(), artist: "M83".into(), art: None };
+        q.push(song, 0, 1500);
+        q.push(next.clone(), 1000, 1500);
+        assert_eq!(q.current(1001), Some(&next));
     }
 
     #[test]

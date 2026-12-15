@@ -710,3 +710,5 @@ On the closed island, between the cover and the bars	Kapalı adada, kapak ile ç
 Disconnected	Bağlantı kesildi
 When a network connects or disconnects	Bir ağa bağlanıldığında veya bağlantı kesildiğinde
 Bluetooth devices disconnecting	Bluetooth cihazlarının bağlantısı kesildiğinde
+A new song drops down from the island	Yeni şarkı adadan aşağı açılır
+Song changes	Şarkı değişince

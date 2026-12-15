@@ -710,3 +710,5 @@ On the closed island, between the cover and the bars	На закрытом ос�
 Disconnected	Отключено
 When a network connects or disconnects	Когда сеть подключается или отключается
 Bluetooth devices disconnecting	Отключение устройств Bluetooth
+A new song drops down from the island	Новый трек выпадает из острова
+Song changes	Смена трека
