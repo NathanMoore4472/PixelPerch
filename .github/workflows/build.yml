@@ -1,6 +1,12 @@
 # Builds pixelperch.exe on GitHub's Windows machines for every push, so no
 # Rust is needed on the PC. The exe is under the run's "Artifacts". Run it
 # as is, or rename it to PixelPerch-Setup.exe to get the install window.
+#
+# Pushes to the release branch also become a GitHub release of this fork,
+# which the app's "Look for updates" reads (PIXELPERCH_FEED), once the
+# repository has the secret UPDATE_KEY: the private half of the key in
+# res\update-key.txt, as scripts\make-keys.ps1 wrote it. Without it, no
+# release is made.
 name: Build
 
 on:
@@ -8,18 +14,37 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
+
+env:
+  RELEASE_BRANCH: song-popup
+  PIXELPERCH_FEED: https://github.com/${{ github.repository }}/releases/latest/download/
 
 jobs:
   build:
     name: Windows build
     runs-on: windows-latest
+    env:
+      HAS_KEY: ${{ secrets.UPDATE_KEY != '' }}
     steps:
       - uses: actions/checkout@v4
 
       - uses: dtolnay/rust-toolchain@stable
 
       - uses: Swatinem/rust-cache@v2
+
+      # Every build a higher number than the one before, so the updater
+      # offers it: the upstream patch number times 1000, plus this run.
+      - name: Number this build
+        shell: pwsh
+        run: |
+          $toml = Get-Content Cargo.toml -Raw
+          if ($toml -notmatch '(?m)^version = "(\d+)\.(\d+)\.(\d+)"') { throw 'No version in Cargo.toml' }
+          $version = "$($Matches[1]).$($Matches[2]).$([int]$Matches[3] * 1000 + ${{ github.run_number }})"
+          $toml = $toml -replace '(?m)^version = "\d+\.\d+\.\d+"', "version = `"$version`""
+          [IO.File]::WriteAllText("$PWD\Cargo.toml", $toml)
+          "VERSION=$version" >> $env:GITHUB_ENV
+          "Version $version"
 
       - name: Build
         run: cargo build --release
@@ -34,3 +59,31 @@ jobs:
       # After the upload, so a test that needs a real desktop can't hold back the exe.
       - name: Test
         run: cargo test --quiet
+
+      - name: Sign the update
+        if: env.HAS_KEY == 'true' && github.ref == format('refs/heads/{0}', env.RELEASE_BRANCH)
+        shell: powershell
+        env:
+          UPDATE_KEY: ${{ secrets.UPDATE_KEY }}
+        run: |
+          $keys = Join-Path $env:RUNNER_TEMP 'keys'
+          New-Item -ItemType Directory -Force $keys, dist | Out-Null
+          [IO.File]::WriteAllText((Join-Path $keys 'update-key.txt'), $env:UPDATE_KEY.Trim())
+          try {
+              Copy-Item target\release\pixelperch.exe dist\PixelPerch-Setup.exe
+              & scripts\sign-update.ps1 -File dist\PixelPerch-Setup.exe -Version $env:VERSION -Out dist\update.json -Keys $keys
+          } finally {
+              Remove-Item $keys -Recurse -Force
+          }
+
+      - name: Release
+        if: env.HAS_KEY == 'true' && github.ref == format('refs/heads/{0}', env.RELEASE_BRANCH)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: Build ${{ github.run_number }} (${{ env.VERSION }})
+          target_commitish: ${{ github.sha }}
+          make_latest: true
+          files: |
+            dist/PixelPerch-Setup.exe
+            dist/update.json
