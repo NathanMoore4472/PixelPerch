@@ -718,3 +718,7 @@ Put a widget file in the widgets folder, or let a tool write its status.	Placez 
 Widget file errors	Erreurs dans les fichiers de widget
 Couldn't start it	Impossible de le lancer
 Didn't answer in time	Pas de réponse à temps
+OneDrive in the tray	OneDrive dans la zone de notification
+Its sync icon; off, it shows nowhere	Son icône de synchronisation ; désactivée, elle n'apparaît nulle part
+Tray icons on the dock	Icônes de notification dans le dock
+At most this many; the rest wait under the arrow. 0: as many as Windows keeps	Au plus autant ; les autres attendent sous la flèche. 0 : autant que Windows en garde

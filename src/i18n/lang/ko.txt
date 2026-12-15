@@ -718,3 +718,7 @@ Put a widget file in the widgets folder, or let a tool write its status.	widgets
 Widget file errors	위젯 파일 오류
 Couldn't start it	시작할 수 없습니다
 Didn't answer in time	제시간에 응답하지 않았습니다
+OneDrive in the tray	트레이의 OneDrive
+Its sync icon; off, it shows nowhere	동기화 아이콘. 끄면 어디에도 표시되지 않습니다
+Tray icons on the dock	독의 트레이 아이콘
+At most this many; the rest wait under the arrow. 0: as many as Windows keeps	최대 이 개수까지. 나머지는 화살표 아래에 있습니다. 0: Windows가 표시하는 만큼

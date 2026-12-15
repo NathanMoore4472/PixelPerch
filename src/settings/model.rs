@@ -372,6 +372,12 @@ pub fn pages() -> Vec<Page> {
                 row(k!("Network on the dock"), k!("Wi-Fi or cable; a click shows how fast it is"), toggle("taskbar", "network", |c| c.taskbar.network)),
                 row(k!("Network speed always shown"), k!("Down and up beside the icon, every second"), toggle("taskbar", "net_speed", |c| c.taskbar.net_speed)),
                 row(k!("Sound on the dock"), k!("Its level; a click opens the volume, the wheel over it turns it"), toggle("taskbar", "sound", |c| c.taskbar.sound)),
+                row(k!("OneDrive in the tray"), k!("Its sync icon; off, it shows nowhere"), toggle("taskbar", "onedrive", |c| c.taskbar.onedrive)),
+                row(
+                    k!("Tray icons on the dock"),
+                    k!("At most this many; the rest wait under the arrow. 0: as many as Windows keeps"),
+                    slider("taskbar", "tray_max", 0.0, 12.0, 1.0, "", |c| c.taskbar.tray_max.min(12) as f32),
+                ),
                 row(k!("Keyboard language"), k!("Shown when you have more than one; a click switches"), toggle("taskbar", "language", |c| c.taskbar.language)),
                 row(
                     k!("Battery opens"),
@@ -619,7 +625,10 @@ mod tests {
             .collect();
         assert_eq!(
             keys,
-            ["enabled", "shape", "width", "edge", "autohide", "hide", "under", "monitors", "apps", "badges", "start_logo", "start", "search", "mic", "network", "net_speed", "sound", "language", "battery", "quick", "clock", "wheel_volume", "desktop", "desktop_line", "zoom", "speed", "height", "icons", "gap"]
+            [
+                "enabled", "shape", "width", "edge", "autohide", "hide", "under", "monitors", "apps", "badges", "start_logo", "start", "search", "mic", "network", "net_speed", "sound", "onedrive",
+                "tray_max", "language", "battery", "quick", "clock", "wheel_volume", "desktop", "desktop_line", "zoom", "speed", "height", "icons", "gap"
+            ]
         );
     }
 

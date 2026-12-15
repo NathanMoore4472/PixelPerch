@@ -718,3 +718,7 @@ Put a widget file in the widgets folder, or let a tool write its status.	Đặt 
 Widget file errors	Lỗi trong tệp widget
 Couldn't start it	Không thể khởi chạy
 Didn't answer in time	Không phản hồi kịp
+OneDrive in the tray	OneDrive trên khay hệ thống
+Its sync icon; off, it shows nowhere	Biểu tượng đồng bộ của nó; tắt thì không hiện ở đâu cả
+Tray icons on the dock	Biểu tượng khay trên dock
+At most this many; the rest wait under the arrow. 0: as many as Windows keeps	Tối đa chừng này; số còn lại nằm dưới mũi tên. 0: bằng số Windows giữ lại

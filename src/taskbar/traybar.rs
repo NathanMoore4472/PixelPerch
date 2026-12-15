@@ -15,7 +15,7 @@ use super::tray::click::{TrayClick, post_click};
 use super::tray::host::Icon;
 use super::tray::parse::TrayId;
 use super::tray::settings::{self, IconSetting};
-use super::tray::{in_order, is_mic_sign, order_key, sign_page, split_icons};
+use super::tray::{cap_dock, in_order, is_mic_sign, is_onedrive, order_key, sign_page, split_icons};
 use super::{Host, clock, icons};
 use crate::layout::RectI;
 use crate::log;
@@ -104,7 +104,10 @@ impl Host {
             self.tray_view = TrayView::default();
             return;
         };
-        let all = t.snapshot();
+        let mut all = t.snapshot();
+        if !self.cfg.onedrive {
+            all.retain(|i| !is_onedrive(i));
+        }
         let view = &mut self.tray_view;
         let ids: Vec<TrayId> = all.iter().map(|i| i.id).collect();
         if ids != view.ids {
@@ -115,6 +118,7 @@ impl Host {
         let (shown, more) = split_icons(&all, |i| settings::is_promoted(s, guid_of(i.id), i.uid, &i.exe));
         let shown = in_order(shown, &self.cfg.tray_order);
         let more = in_order(more, &self.cfg.tray_order);
+        let (shown, more) = cap_dock(shown, more, self.cfg.tray_max as usize);
         view.mic_use = shown.iter().find(|i| is_mic_sign(i.id)).map(|i| i.tip.clone());
         view.shown = shown;
         view.more = more;

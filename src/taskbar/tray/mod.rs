@@ -81,6 +81,33 @@ pub fn split_icons<I: Clone>(icons: &[store::TrayIcon<I>], promoted: impl Fn(&st
     (shown, more)
 }
 
+/// With at most `max` icons on the dock (0: no limit), the last ones in
+/// order go to the front of "^". Microphone and location in use don't count
+/// and always stay in sight.
+pub fn cap_dock<I>(shown: Vec<store::TrayIcon<I>>, more: Vec<store::TrayIcon<I>>, max: usize) -> (Vec<store::TrayIcon<I>>, Vec<store::TrayIcon<I>>) {
+    if max == 0 {
+        return (shown, more);
+    }
+    let (mut keep, mut moved, mut count) = (Vec::new(), Vec::new(), 0);
+    for icon in shown {
+        if windows_sign(icon.id) == Some(Sign::Privacy) {
+            keep.push(icon);
+        } else if count < max {
+            count += 1;
+            keep.push(icon);
+        } else {
+            moved.push(icon);
+        }
+    }
+    moved.extend(more);
+    (keep, moved)
+}
+
+/// OneDrive's icon (its sync state), known by its program.
+pub fn is_onedrive<I>(icon: &store::TrayIcon<I>) -> bool {
+    std::path::Path::new(&icon.exe).file_name().is_some_and(|n| n.eq_ignore_ascii_case("OneDrive.exe"))
+}
+
 #[cfg(test)]
 mod tests {
     use super::parse::TrayId;
@@ -128,6 +155,29 @@ mod tests {
         assert!(is_mic_sign(sign("82").id) && !is_mic_sign(sign("77").id));
         // "Safely remove hardware" and Windows Security are ordinary icons.
         assert_eq!((split(sign("78")), split(sign("76"))), ((0, 1), (0, 1)));
+    }
+
+    #[test]
+    fn a_full_dock_sends_its_last_icons_under_the_arrow_but_keeps_privacy_signs() {
+        let mic = TrayIcon { id: TrayId::Guid(settings::guid_from_text("{7820ae82-23e3-4229-82c1-e41cb67d5b9c}").unwrap()), ..icon(9, false) };
+        let shown = vec![icon(1, false), mic, icon(2, false), icon(3, false)];
+        let more = vec![icon(4, false)];
+        let uids = |v: &[TrayIcon<u8>]| v.iter().map(|t| t.uid).collect::<Vec<_>>();
+        let (dock, rest) = cap_dock(shown.clone(), more.clone(), 2);
+        assert_eq!((uids(&dock), uids(&rest)), (vec![1, 9, 2], vec![3, 4]));
+        let (dock, rest) = cap_dock(shown.clone(), more.clone(), 0);
+        assert_eq!((uids(&dock), uids(&rest)), (vec![1, 9, 2, 3], vec![4]), "0: no limit");
+        let (dock, _) = cap_dock(shown, more, 10);
+        assert_eq!(dock.len(), 4);
+    }
+
+    #[test]
+    fn onedrive_is_known_by_its_program_wherever_it_is_installed() {
+        let at = |exe: &str| TrayIcon { exe: exe.into(), ..icon(1, false) };
+        assert!(is_onedrive(&at(r"C:\Users\me\AppData\Local\Microsoft\OneDrive\OneDrive.exe")));
+        assert!(is_onedrive(&at(r"C:\Program Files\Microsoft OneDrive\onedrive.EXE")));
+        assert!(!is_onedrive(&at(r"C:\Apps\OneDriveHelper.exe")));
+        assert!(!is_onedrive(&at("")));
     }
 
     #[test]

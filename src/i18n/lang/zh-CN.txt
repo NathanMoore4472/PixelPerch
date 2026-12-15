@@ -718,3 +718,7 @@ Put a widget file in the widgets folder, or let a tool write its status.	在 wid
 Widget file errors	小组件文件错误
 Couldn't start it	无法启动
 Didn't answer in time	未及时响应
+OneDrive in the tray	托盘中的 OneDrive
+Its sync icon; off, it shows nowhere	它的同步图标；关闭后不再显示
+Tray icons on the dock	程序坞上的托盘图标
+At most this many; the rest wait under the arrow. 0: as many as Windows keeps	最多显示这么多；其余放在箭头下。0：与 Windows 保留的数量相同

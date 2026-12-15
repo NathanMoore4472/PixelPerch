@@ -34,6 +34,7 @@ Apps show up here once they play something.
 Apps, Windows settings and your files, by name
 Area
 Assistants
+At most this many; the rest wait under the arrow. 0: as many as Windows keeps
 Auto
 Auto-hide
 Automatic
@@ -228,6 +229,7 @@ Items to keep
 Its level; a click opens the volume, the wheel over it turns it
 Its settings and history are gone too.
 Its settings are kept for the next time.
+Its sync icon; off, it shows nowhere
 Keep on the shelf
 Keep password copies
 Keep pill
@@ -366,6 +368,7 @@ On the closed island, between the cover and the bars
 On the island, 10 minutes before each one starts
 On the left, under “Settings for my calendars”, pick a calendar.
 One moment
+OneDrive in the tray
 Only icons on the buttons
 Only read: PixelPerch never changes your calendar.
 Only that screen's
@@ -578,6 +581,7 @@ Tools
 Top
 Touchpad
 Town or city
+Tray icons on the dock
 Troubleshoot
 Try again
 Try another word, or another tab
