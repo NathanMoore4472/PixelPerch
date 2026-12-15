@@ -295,7 +295,12 @@ it.
   the dragged order, taken from under "^" too (`tray::fit_dock`); 0 keeps
   Windows' choice. `taskbar.onedrive = false` leaves OneDrive's icon out
   everywhere (`tray::is_onedrive`).
-- `.github/workflows/build.yml` builds the exe on GitHub for every push.
+- `.github/workflows/build.yml` builds the exe on GitHub for every push. On
+  `song-popup` it numbers it (upstream patch x 1000 + run), signs it with the
+  fork's own update key (secret `UPDATE_KEY`; public half in
+  `res\update-key.txt`) and publishes a release, which is where this fork's
+  updater looks (`PIXELPERCH_FEED`). The upstream key stays only as
+  `offer::SIGNED_KEY`, for the test sample.
 
 ## Style
 

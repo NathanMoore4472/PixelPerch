@@ -222,7 +222,7 @@ mod tests {
 
     fn offer() -> Offer {
         let json = serde_json::from_str(offer::SIGNED).unwrap();
-        let Found::Newer(o) = offer::read(json, [0, 0, 0]) else { panic!() };
+        let Found::Newer(o) = offer::read_with(offer::SIGNED_KEY, json, [0, 0, 0]) else { panic!() };
         o
     }
 

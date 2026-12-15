@@ -73,10 +73,10 @@ fn signed_by(key: &str, text: &[u8], signature: &str) -> bool {
     }
 }
 
-/// The offer in `json`, if it is the project's own.
-fn believed(json: serde_json::Value) -> Option<Raw> {
+/// The offer in `json`, if it is signed with `key`: the project's own.
+fn believed(key: &str, json: serde_json::Value) -> Option<Raw> {
     let r: Raw = serde_json::from_value(json).ok()?;
-    (r.size <= MAX_SIZE && signed_by(KEY, signed_text(&r).as_bytes(), &r.signature)).then_some(r)
+    (r.size <= MAX_SIZE && signed_by(key, signed_text(&r).as_bytes(), &r.signature)).then_some(r)
 }
 
 /// What became of a look at the newest release.
@@ -89,7 +89,11 @@ pub enum Found {
 }
 
 pub fn read(json: serde_json::Value, now: Version) -> Found {
-    match believed(json) {
+    read_with(KEY, json, now)
+}
+
+pub(crate) fn read_with(key: &str, json: serde_json::Value, now: Version) -> Found {
+    match believed(key, json) {
         None => Found::Refused,
         Some(r) => match version_of(&r.version) {
             Some(v) if v > now => Found::Newer(Offer { version: r.version, size: r.size, sha256: r.sha256 }),
@@ -106,6 +110,11 @@ impl Offer {
     }
 }
 
+/// The key `SIGNED` was signed with: the upstream project's. A fork has a
+/// key of its own in res\update-key.txt.
+#[cfg(test)]
+pub const SIGNED_KEY: &str = "e3a9d87343ab655d1bdf55b4e3f76c18d4a515949fa90ecdf57c7477795627545c2dd17430f24eeceb6bc10fe64f7fcad0f92ae6f558d45dc43cd242e87ac8cc";
+
 /// Made by sign-update.ps1 for a file with the words "not a program".
 #[cfg(test)]
 pub const SIGNED: &str = r#"{"version":"0.0.1","size":13,"sha256":"677c93aa613cf4ca6ad3b1083a7bbec27e691668a5eecb02e08a93ff55049589","signature":"442aa2c1b7df6d5315118b4d0398e1f618d26c39e3568541255d2645a19b5d632083260768b504a0c567cb53195d81cf2172eba748dd7de9ba6294ee71c54385"}"#;
@@ -115,7 +124,15 @@ mod tests {
     use super::*;
 
     fn look(text: &str, now: Version) -> Found {
-        read(serde_json::from_str(text).unwrap(), now)
+        read_with(SIGNED_KEY, serde_json::from_str(text).unwrap(), now)
+    }
+
+    #[test]
+    fn the_projects_key_is_a_p256_point_and_refuses_what_another_key_signed() {
+        assert_eq!(unhex(KEY).map(|k| k.len()), Some(64));
+        if KEY.trim() != SIGNED_KEY {
+            assert_eq!(read(serde_json::from_str(SIGNED).unwrap(), [0, 0, 0]), Found::Refused);
+        }
     }
 
     #[test]
