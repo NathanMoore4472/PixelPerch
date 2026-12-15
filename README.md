@@ -229,9 +229,9 @@ Off at first. Switch it on in **Settings, Taskbar**, and it takes the place of
 Windows' taskbar:
 
 - your pinned apps, running apps, and live previews of their windows
-- tray icons, battery, microphone, and a clock if you want one; as many tray
-  icons as you like on the dock (the rest wait under the arrow), and OneDrive's
-  sync icon only if you want it
+- tray icons, battery, microphone, and a clock if you want one; choose how
+  many tray icons sit on the dock (the rest wait under the arrow), and keep
+  OneDrive's sync icon only if you want it
 - unread notifications counted on the apps
 - at the bottom, top, left or right, on one screen or all
 - hanging from the edge like the island, or floating

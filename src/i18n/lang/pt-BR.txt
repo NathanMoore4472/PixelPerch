@@ -721,4 +721,4 @@ Didn't answer in time	Não respondeu a tempo
 OneDrive in the tray	OneDrive na bandeja
 Its sync icon; off, it shows nowhere	Seu ícone de sincronização; desligado, não aparece em lugar nenhum
 Tray icons on the dock	Ícones da bandeja no dock
-At most this many; the rest wait under the arrow. 0: as many as Windows keeps	No máximo esta quantidade; o resto fica sob a seta. 0: quantos o Windows mantiver
+The rest wait under the arrow. 0: as Windows chooses	O resto fica sob a seta. 0: como o Windows escolher

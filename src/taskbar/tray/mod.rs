@@ -81,26 +81,26 @@ pub fn split_icons<I: Clone>(icons: &[store::TrayIcon<I>], promoted: impl Fn(&st
     (shown, more)
 }
 
-/// With at most `max` icons on the dock (0: no limit), the last ones in
-/// order go to the front of "^". Microphone and location in use don't count
-/// and always stay in sight.
-pub fn cap_dock<I>(shown: Vec<store::TrayIcon<I>>, more: Vec<store::TrayIcon<I>>, max: usize) -> (Vec<store::TrayIcon<I>>, Vec<store::TrayIcon<I>>) {
-    if max == 0 {
+/// With `count` icons on the dock (0: as Windows chose), the first ones in
+/// order: those Windows keeps on its taskbar, then those from under "^".
+/// The rest go under "^". Microphone and location in use don't count and
+/// always stay in sight.
+pub fn fit_dock<I>(shown: Vec<store::TrayIcon<I>>, more: Vec<store::TrayIcon<I>>, count: usize) -> (Vec<store::TrayIcon<I>>, Vec<store::TrayIcon<I>>) {
+    if count == 0 {
         return (shown, more);
     }
-    let (mut keep, mut moved, mut count) = (Vec::new(), Vec::new(), 0);
-    for icon in shown {
+    let (mut dock, mut rest, mut placed) = (Vec::new(), Vec::new(), 0);
+    for icon in shown.into_iter().chain(more) {
         if windows_sign(icon.id) == Some(Sign::Privacy) {
-            keep.push(icon);
-        } else if count < max {
-            count += 1;
-            keep.push(icon);
+            dock.push(icon);
+        } else if placed < count {
+            placed += 1;
+            dock.push(icon);
         } else {
-            moved.push(icon);
+            rest.push(icon);
         }
     }
-    moved.extend(more);
-    (keep, moved)
+    (dock, rest)
 }
 
 /// OneDrive's icon (its sync state), known by its program.
@@ -158,17 +158,21 @@ mod tests {
     }
 
     #[test]
-    fn a_full_dock_sends_its_last_icons_under_the_arrow_but_keeps_privacy_signs() {
+    fn the_dock_shows_as_many_tray_icons_as_asked_for_and_keeps_privacy_signs() {
         let mic = TrayIcon { id: TrayId::Guid(settings::guid_from_text("{7820ae82-23e3-4229-82c1-e41cb67d5b9c}").unwrap()), ..icon(9, false) };
-        let shown = vec![icon(1, false), mic, icon(2, false), icon(3, false)];
-        let more = vec![icon(4, false)];
+        let shown = vec![icon(1, false), mic, icon(2, false)];
+        let more = vec![icon(3, false), icon(4, false), icon(5, false)];
         let uids = |v: &[TrayIcon<u8>]| v.iter().map(|t| t.uid).collect::<Vec<_>>();
-        let (dock, rest) = cap_dock(shown.clone(), more.clone(), 2);
-        assert_eq!((uids(&dock), uids(&rest)), (vec![1, 9, 2], vec![3, 4]));
-        let (dock, rest) = cap_dock(shown.clone(), more.clone(), 0);
-        assert_eq!((uids(&dock), uids(&rest)), (vec![1, 9, 2, 3], vec![4]), "0: no limit");
-        let (dock, _) = cap_dock(shown, more, 10);
-        assert_eq!(dock.len(), 4);
+        // Fewer than Windows keeps: the last go under the arrow.
+        let (dock, rest) = fit_dock(shown.clone(), more.clone(), 1);
+        assert_eq!((uids(&dock), uids(&rest)), (vec![1, 9], vec![2, 3, 4, 5]));
+        // More than Windows keeps: the first from under the arrow come up.
+        let (dock, rest) = fit_dock(shown.clone(), more.clone(), 4);
+        assert_eq!((uids(&dock), uids(&rest)), (vec![1, 9, 2, 3, 4], vec![5]));
+        let (dock, rest) = fit_dock(shown.clone(), more.clone(), 0);
+        assert_eq!((uids(&dock), uids(&rest)), (vec![1, 9, 2], vec![3, 4, 5]), "0: as Windows chose");
+        let (dock, rest) = fit_dock(shown, more, 12);
+        assert_eq!((dock.len(), rest.len()), (6, 0), "all of them, and no arrow");
     }
 
     #[test]

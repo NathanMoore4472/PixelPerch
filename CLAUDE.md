@@ -291,9 +291,10 @@ it.
   covering much of the tab are left alone.
 - **Song popup** (`popups.song`) and the classic Sound dialog button in Quick
   Controls.
-- **Tray on the dock**: `taskbar.tray_max` caps the icons on it (the rest go
-  under "^", `tray::cap_dock`), and `taskbar.onedrive = false` leaves
-  OneDrive's icon out everywhere (`tray::is_onedrive`).
+- **Tray on the dock**: `taskbar.tray_max` sets how many icons are on it, in
+  the dragged order, taken from under "^" too (`tray::fit_dock`); 0 keeps
+  Windows' choice. `taskbar.onedrive = false` leaves OneDrive's icon out
+  everywhere (`tray::is_onedrive`).
 - `.github/workflows/build.yml` builds the exe on GitHub for every push.
 
 ## Style

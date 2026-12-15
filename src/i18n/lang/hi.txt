@@ -721,4 +721,4 @@ Didn't answer in time	समय पर जवाब नहीं मिला
 OneDrive in the tray	ट्रे में OneDrive
 Its sync icon; off, it shows nowhere	इसका सिंक आइकन; बंद होने पर कहीं नहीं दिखता
 Tray icons on the dock	डॉक पर ट्रे आइकन
-At most this many; the rest wait under the arrow. 0: as many as Windows keeps	अधिकतम इतने; बाकी तीर के नीचे रहते हैं। 0: जितने Windows रखता है
+The rest wait under the arrow. 0: as Windows chooses	बाकी तीर के नीचे रहते हैं। 0: जैसा Windows चुने

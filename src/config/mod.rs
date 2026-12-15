@@ -605,8 +605,8 @@ pub struct TaskbarCfg {
     pub windows_pins: Option<Vec<String>>,
     /// The tray icons on the dock in the order they were dragged into (#34).
     pub tray_order: Vec<String>,
-    /// At most this many tray icons on the dock; the rest wait under "^".
-    /// 0: as many as Windows keeps on its taskbar.
+    /// This many tray icons on the dock, in their dragged order; the rest
+    /// wait under "^". 0: the ones Windows keeps on its taskbar.
     pub tray_max: u32,
     /// OneDrive's sync icon in the tray; off, it shows nowhere.
     pub onedrive: bool,

@@ -721,4 +721,4 @@ Didn't answer in time	時間内に応答がありませんでした
 OneDrive in the tray	トレイの OneDrive
 Its sync icon; off, it shows nowhere	同期アイコン。オフにするとどこにも表示されません
 Tray icons on the dock	ドックのトレイ アイコン
-At most this many; the rest wait under the arrow. 0: as many as Windows keeps	最大この数まで。残りは矢印の下に入ります。0: Windows が表示する数
+The rest wait under the arrow. 0: as Windows chooses	残りは矢印の下に入ります。0: Windows の選択どおり

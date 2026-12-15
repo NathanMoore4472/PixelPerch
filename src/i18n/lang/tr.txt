@@ -721,4 +721,4 @@ Didn't answer in time	Zamanında yanıt vermedi
 OneDrive in the tray	Tepside OneDrive
 Its sync icon; off, it shows nowhere	Eşitleme simgesi; kapalıyken hiçbir yerde görünmez
 Tray icons on the dock	Dock'taki tepsi simgeleri
-At most this many; the rest wait under the arrow. 0: as many as Windows keeps	En fazla bu kadar; gerisi okun altında bekler. 0: Windows'un gösterdiği kadar
+The rest wait under the arrow. 0: as Windows chooses	Gerisi okun altında bekler. 0: Windows'un seçtiği gibi

@@ -15,7 +15,7 @@ use super::tray::click::{TrayClick, post_click};
 use super::tray::host::Icon;
 use super::tray::parse::TrayId;
 use super::tray::settings::{self, IconSetting};
-use super::tray::{cap_dock, in_order, is_mic_sign, is_onedrive, order_key, sign_page, split_icons};
+use super::tray::{fit_dock, in_order, is_mic_sign, is_onedrive, order_key, sign_page, split_icons};
 use super::{Host, clock, icons};
 use crate::layout::RectI;
 use crate::log;
@@ -116,9 +116,12 @@ impl Host {
         }
         let s = &view.settings;
         let (shown, more) = split_icons(&all, |i| settings::is_promoted(s, guid_of(i.id), i.uid, &i.exe));
-        let shown = in_order(shown, &self.cfg.tray_order);
-        let more = in_order(more, &self.cfg.tray_order);
-        let (shown, more) = cap_dock(shown, more, self.cfg.tray_max as usize);
+        let (shown, more) = match self.cfg.tray_max as usize {
+            0 => (in_order(shown, &self.cfg.tray_order), in_order(more, &self.cfg.tray_order)),
+            // A count of the person's own: the dragged order decides which;
+            // icons never dragged follow, those Windows keeps on its taskbar first.
+            n => fit_dock(in_order(shown.into_iter().chain(more).collect(), &self.cfg.tray_order), Vec::new(), n),
+        };
         view.mic_use = shown.iter().find(|i| is_mic_sign(i.id)).map(|i| i.tip.clone());
         view.shown = shown;
         view.more = more;

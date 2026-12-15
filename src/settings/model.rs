@@ -375,7 +375,7 @@ pub fn pages() -> Vec<Page> {
                 row(k!("OneDrive in the tray"), k!("Its sync icon; off, it shows nowhere"), toggle("taskbar", "onedrive", |c| c.taskbar.onedrive)),
                 row(
                     k!("Tray icons on the dock"),
-                    k!("At most this many; the rest wait under the arrow. 0: as many as Windows keeps"),
+                    k!("The rest wait under the arrow. 0: as Windows chooses"),
                     slider("taskbar", "tray_max", 0.0, 12.0, 1.0, "", |c| c.taskbar.tray_max.min(12) as f32),
                 ),
                 row(k!("Keyboard language"), k!("Shown when you have more than one; a click switches"), toggle("taskbar", "language", |c| c.taskbar.language)),

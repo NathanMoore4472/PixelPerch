@@ -721,4 +721,4 @@ Didn't answer in time	Не ответил вовремя
 OneDrive in the tray	OneDrive в трее
 Its sync icon; off, it shows nowhere	Его значок синхронизации; если выключено, нигде не показывается
 Tray icons on the dock	Значки трея на доке
-At most this many; the rest wait under the arrow. 0: as many as Windows keeps	Не больше этого числа; остальные — под стрелкой. 0: сколько оставляет Windows
+The rest wait under the arrow. 0: as Windows chooses	Остальные — под стрелкой. 0: как решит Windows

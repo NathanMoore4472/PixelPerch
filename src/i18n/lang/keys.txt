@@ -34,7 +34,6 @@ Apps show up here once they play something.
 Apps, Windows settings and your files, by name
 Area
 Assistants
-At most this many; the rest wait under the arrow. 0: as many as Windows keeps
 Auto
 Auto-hide
 Automatic
@@ -542,6 +541,7 @@ The link didn't answer: check the internet connection, or copy it again.
 The notch already shows the time when nothing is playing
 The one playing
 The picture service didn't answer
+The rest wait under the arrow. 0: as Windows chooses
 The shelf is full
 The update couldn't be put in place. Nothing has changed.
 The update is being fetched again
