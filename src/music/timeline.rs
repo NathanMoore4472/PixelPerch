@@ -61,6 +61,29 @@ pub fn prefer(list: &[SessionState], player: &str) -> Option<usize> {
         .map(|(i, _)| i)
 }
 
+/// Whether the player picked in the tab (at `at_ms`) is still the one shown:
+/// while it has a session, and until another starts playing after the pick.
+/// Starting music elsewhere is a choice too.
+pub fn choice_holds(list: &[SessionState], chosen: &str, at_ms: u64) -> bool {
+    let is_chosen = |s: &SessionState| s.id.eq_ignore_ascii_case(chosen);
+    list.iter().any(is_chosen) && !list.iter().any(|s| !is_chosen(s) && s.playing && s.last_active_ms > at_ms)
+}
+
+/// One entry per app with a session, in the order `seen` met them; a
+/// player plays when any of its sessions (browser tabs) does.
+pub fn players(list: &[SessionState], seen: &[String]) -> Vec<super::Player> {
+    let mut out: Vec<super::Player> = Vec::new();
+    for s in list.iter().filter(|s| !s.id.is_empty()) {
+        match out.iter_mut().find(|p| p.app_id.eq_ignore_ascii_case(&s.id)) {
+            Some(p) => p.playing |= s.playing,
+            None => out.push(super::Player { app_id: s.id.clone(), playing: s.playing }),
+        }
+    }
+    let rank = |id: &str| seen.iter().position(|s| s.eq_ignore_ascii_case(id)).unwrap_or(usize::MAX);
+    out.sort_by_key(|p| rank(&p.app_id));
+    out
+}
+
 /// How many times to look again for art that a player sends late.
 pub const ART_RETRIES: u8 = 4;
 
@@ -98,6 +121,28 @@ mod tests {
         assert_eq!(prefer(&list, "Spotify.exe"), None, "not open: the usual rule picks");
         let both = [session("ytm.exe", false, 90), session("ytm.exe", true, 10)];
         assert_eq!(prefer(&both, "ytm.exe"), Some(1), "its playing session first");
+    }
+
+    #[test]
+    fn a_player_picked_in_the_tab_stays_until_another_starts_playing() {
+        // YouTube plays in Chrome; Spotify is picked at 100.
+        let list = [session("Chrome", true, 50), session("Spotify.exe", false, 10)];
+        assert!(choice_holds(&list, "spotify.exe", 100), "what already played doesn't take it back");
+        let later = [session("Chrome", true, 150), session("Spotify.exe", false, 10)];
+        assert!(!choice_holds(&later, "Spotify.exe", 100), "a video started after the pick");
+        let own = [session("Chrome", false, 50), session("Spotify.exe", true, 150)];
+        assert!(choice_holds(&own, "Spotify.exe", 100), "playing it keeps it");
+        assert!(!choice_holds(&list[..1], "Spotify.exe", 100), "closed");
+    }
+
+    #[test]
+    fn players_are_listed_once_each_in_the_order_first_seen() {
+        let list = [session("Chrome", false, 1), session("Spotify.exe", false, 2), session("chrome", true, 3), session("", true, 4)];
+        let seen = ["Spotify.exe".to_string(), "Chrome".to_string()];
+        let got = players(&list, &seen);
+        let ids: Vec<(&str, bool)> = got.iter().map(|p| (p.app_id.as_str(), p.playing)).collect();
+        assert_eq!(ids, [("Spotify.exe", false), ("Chrome", true)], "a tab playing makes its browser play");
+        assert!(players(&[], &seen).is_empty());
     }
 
     #[test]

@@ -296,6 +296,56 @@ fn draw_seek(p: &mut Painter, r: RectF, frac: f32, phase: Option<f32>, accent: R
     p.round_rect(RectF { x: thumb - 2.0, y: y - 8.0, w: 4.0, h: 16.0 }, 2.0, theme.text);
 }
 
+const SWITCH_H: f32 = 20.0;
+const SWITCH_PAD: f32 = 10.0;
+const SWITCH_GAP: f32 = 4.0;
+/// Room kept on each side of the switcher for the times.
+const SWITCH_SIDE: f32 = 64.0;
+const SWITCH_DOT: f32 = 2.5;
+
+/// The switcher's pills, centred at `cx` in at most `room`: each as wide as
+/// its label wants, all narrowed alike when that is too wide.
+fn switch_boxes(wants: &[f32], cx: f32, room: f32) -> Vec<(f32, f32)> {
+    let gaps = SWITCH_GAP * wants.len().saturating_sub(1) as f32;
+    let each = (room - gaps).max(0.0) / wants.len().max(1) as f32;
+    let widths: Vec<f32> = wants.iter().map(|w| w.min(each).floor()).collect();
+    let mut x = (cx - (widths.iter().sum::<f32>() + gaps) / 2.0).round();
+    widths
+        .into_iter()
+        .map(|w| {
+            let at = x;
+            x += w + SWITCH_GAP;
+            (at, w)
+        })
+        .collect()
+}
+
+/// The players to switch between, when there is more than one: the shown
+/// one filled, a dot on those playing.
+fn draw_switcher(p: &mut Painter, r: RectF, s: &MediaSnapshot, accent: Rgba, hits: &mut Vec<HitRegion>) {
+    if s.players.len() < 2 {
+        return;
+    }
+    let theme = p.theme.clone();
+    let names: Vec<String> = s.players.iter().map(|pl| app_name(&pl.app_id)).collect();
+    let st = TextStyle { size: 11.0, weight: 600, color: theme.subtext, align: Align::Center, ..TextStyle::default() };
+    let wants: Vec<f32> = names.iter().map(|n| p.text_width(n, &st).ceil() + 2.0 * SWITCH_PAD + 2.0 * SWITCH_DOT).collect();
+    let boxes = switch_boxes(&wants, r.x + r.w / 2.0, r.w);
+    let Rgba(red, green, blue, _) = theme.text;
+    for ((pl, name), (x, w)) in s.players.iter().zip(&names).zip(boxes) {
+        let pill = RectF { x, y: r.y, w, h: SWITCH_H };
+        let shown = pl.app_id.eq_ignore_ascii_case(&s.app_id);
+        let (bg, fg) = if shown { (accent, ink_on(accent)) } else { (Rgba(red, green, blue, 0x16), theme.subtext) };
+        p.round_rect(pill, SWITCH_H / 2.0, bg);
+        let label = RectF { x: pill.x + SWITCH_DOT * 2.0, w: pill.w - SWITCH_DOT * 2.0, ..pill };
+        p.text(name, label, &TextStyle { color: fg, ..st });
+        if pl.playing {
+            p.circle(pill.x + SWITCH_PAD - 1.0, pill.y + SWITCH_H / 2.0, SWITCH_DOT, if shown { fg } else { accent });
+        }
+        hits.push(HitRegion { rect: pill, action: Action::MusicPlayer(pl.app_id.clone()), drag: false });
+    }
+}
+
 /// Lyrics kept for this many recent tracks.
 const LYRICS_CACHE: usize = 20;
 
@@ -640,6 +690,8 @@ impl Panel for MusicPanel {
         p.text(&fmt_time(shown_ms), times, &mono);
         let rem = format!("-{}", fmt_time(left_ms(duration, shown_ms)));
         p.text(&rem, times, &TextStyle { align: Align::Right, ..mono });
+        let between = RectF { x: area.x + SWITCH_SIDE, y: seek_y + 8.0, w: area.w - 2.0 * SWITCH_SIDE, h: SWITCH_H };
+        draw_switcher(p, between, &s, accent, hits);
 
         if let Some((cur, next)) = lyric {
             let y = times.y + 24.0;
@@ -660,6 +712,10 @@ impl Panel for MusicPanel {
                     crate::controls::system::open(&place.target);
                     ctx.tx.send(AppEvent::CloseIsland);
                 }
+                false
+            }
+            Action::MusicPlayer(id) => {
+                super::session::choose(id);
                 false
             }
             Action::Music(m) => {
@@ -892,6 +948,7 @@ mod tests {
             updated_at_ms: now_ms(),
             rate: 1.0,
             art: None,
+            players: Vec::new(),
         });
         m.art_accent = Some(Rgba(0xFF, 0xA8, 0x8C, 0xFF));
         m.volume = Some((0.62, false));
@@ -909,6 +966,53 @@ mod tests {
             m.art = Some(shot::landscape(p, 320, 320, 0));
             m.draw(p, area, hits);
         });
+    }
+
+    fn two_players(m: &mut MusicPanel) {
+        let player = |id: &str, playing| super::super::Player { app_id: id.into(), playing };
+        if let Some(s) = m.snap.as_mut() {
+            s.app_id = "Spotify.exe".into();
+            s.playing = false;
+            s.players = vec![player("Spotify.exe", false), player("Chrome", true)];
+        }
+    }
+
+    #[test]
+    #[ignore = "a picture to look at"]
+    fn picture_music_two_players() {
+        let mut m = playing();
+        two_players(&mut m);
+        shot::tab_as("tab-music-players", PanelId::Music, |p, area, hits| {
+            m.art = Some(shot::landscape(p, 320, 320, 0));
+            m.draw(p, area, hits);
+        });
+    }
+
+    #[test]
+    fn each_player_can_be_picked_in_the_tab_and_one_alone_shows_no_switcher() {
+        let picks = |m: &mut MusicPanel| {
+            let mut hits = Vec::new();
+            shot::take("music-pick-test", 560, 240, |p| m.draw(p, RectF { x: 16.0, y: 10.0, w: 528.0, h: 220.0 }, &mut hits));
+            hits.into_iter().filter_map(|h| if let Action::MusicPlayer(id) = h.action { Some((id, h.rect)) } else { None }).collect::<Vec<_>>()
+        };
+        // As in the app: the music service needs COM on the thread that drops it.
+        let _ = unsafe { windows::Win32::System::Com::CoInitializeEx(None, windows::Win32::System::Com::COINIT_MULTITHREADED) };
+        let mut m = playing();
+        assert!(picks(&mut m).is_empty());
+        two_players(&mut m);
+        let got = picks(&mut m);
+        assert_eq!(got.iter().map(|(id, _)| id.as_str()).collect::<Vec<_>>(), ["Spotify.exe", "Chrome"]);
+        assert!(got[0].1.x + got[0].1.w < got[1].1.x, "side by side");
+    }
+
+    #[test]
+    fn the_switcher_is_centred_and_narrows_its_pills_to_fit() {
+        let b = switch_boxes(&[60.0, 80.0], 200.0, 300.0);
+        assert_eq!(b, [(128.0, 60.0), (192.0, 80.0)]);
+        let tight = switch_boxes(&[200.0, 90.0, 200.0], 200.0, 248.0);
+        assert!(tight.iter().all(|(_, w)| *w <= 80.0));
+        let (first, last) = (tight[0], tight[2]);
+        assert!(first.0 >= 200.0 - 124.0 && last.0 + last.1 <= 200.0 + 124.0);
     }
 
     #[test]

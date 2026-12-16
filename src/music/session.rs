@@ -17,7 +17,7 @@ use windows::Win32::System::Com::{COINIT_MULTITHREADED, CoInitializeEx};
 use windows::Win32::System::SystemInformation::{GetSystemTimeAsFileTime, GetTickCount64};
 use windows::core::Result;
 
-use super::timeline::{ART_RETRIES, SessionState, art_retry_due, choose_art, pick_session, prefer};
+use super::timeline::{ART_RETRIES, SessionState, art_retry_due, choice_holds, choose_art, pick_session, players, prefer};
 use super::{MediaSnapshot, MusicAction};
 use crate::events::{AppEvent, EventSender};
 use crate::log;
@@ -28,6 +28,9 @@ static PLAYER: Mutex<String> = Mutex::new(String::new());
 static SEEN: Mutex<Vec<String>> = Mutex::new(Vec::new());
 /// The running service, so a new choice shows at once.
 static LIVE: Mutex<Option<Weak<Shared>>> = Mutex::new(None);
+/// The player picked in the Music tab, and when; it comes before
+/// `music.player` until `choice_holds` says otherwise. Not kept.
+static CHOSEN: Mutex<Option<(String, u64)>> = Mutex::new(None);
 
 /// Follows `player` from now on ("" = the one playing).
 pub fn set_player(player: &str) {
@@ -36,17 +39,30 @@ pub fn set_player(player: &str) {
         *p = player.to_string();
         changed
     });
-    let live = LIVE.lock().ok().and_then(|l| l.clone());
-    if let (true, Some(weak)) = (changed, live) {
-        let spawned = std::thread::Builder::new().name("music-pick".into()).spawn(move || {
-            unsafe {
-                let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
-            }
-            refresh(&weak);
-        });
-        if let Err(e) = spawned {
-            log::debug(&format!("music: {e}"));
+    if changed {
+        refresh_soon();
+    }
+}
+
+/// Shows `app_id`'s session, picked in the tab.
+pub fn choose(app_id: &str) {
+    if let Ok(mut c) = CHOSEN.lock() {
+        *c = Some((app_id.to_string(), now_ms()));
+    }
+    refresh_soon();
+}
+
+/// Picks the session again on a thread of its own.
+fn refresh_soon() {
+    let Some(weak) = LIVE.lock().ok().and_then(|l| l.clone()) else { return };
+    let spawned = std::thread::Builder::new().name("music-pick".into()).spawn(move || {
+        unsafe {
+            let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
         }
+        refresh(&weak);
+    });
+    if let Err(e) = spawned {
+        log::debug(&format!("music: {e}"));
     }
 }
 
@@ -280,11 +296,19 @@ fn refresh(weak: &Weak<Shared>) {
         .collect();
     // Prefer exactly Windows' current session object when ids repeat (browser tabs).
     let player = PLAYER.lock().map(|p| p.clone()).unwrap_or_default();
-    let pick = prefer(&states, &player).or_else(|| {
+    let chosen = CHOSEN.lock().ok().and_then(|mut c| {
+        if c.as_ref().is_some_and(|(id, at)| !choice_holds(&states, id, *at)) {
+            *c = None;
+        }
+        c.as_ref().map(|(id, _)| id.clone())
+    });
+    let seen = players_seen();
+    let players = players(&states, &seen);
+    let pick = prefer(&states, chosen.as_deref().unwrap_or_default()).or_else(|| prefer(&states, &player)).or_else(|| {
         pick_session(&states, current_id.as_deref()).map(|i| if !states[i].playing && current.is_some() { current.unwrap_or(i) } else { i })
     });
 
-    let snap = pick.and_then(|i| snapshot(&mut st, i));
+    let snap = pick.and_then(|i| snapshot(&mut st, i)).map(|s| MediaSnapshot { players, ..s });
     if let Ok(mut shown) = shared.shown.lock() {
         *shown = match (&snap, pick) {
             (Some(s), Some(i)) => Shown {
@@ -415,6 +439,7 @@ fn snapshot(st: &mut State, i: usize) -> Option<MediaSnapshot> {
         updated_at_ms,
         rate,
         art: st.art.clone(),
+        players: Vec::new(),
     })
 }
 

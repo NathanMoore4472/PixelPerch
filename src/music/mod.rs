@@ -22,6 +22,16 @@ pub struct MediaSnapshot {
     pub rate: f64,
     /// Encoded thumbnail (PNG/JPEG), present when the track has art.
     pub art: Option<std::sync::Arc<Vec<u8>>>,
+    /// Every player with a session now, one per app, in the order first
+    /// seen, so the tab can switch between them.
+    pub players: Vec<Player>,
+}
+
+/// A player the tab can switch to.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Player {
+    pub app_id: String,
+    pub playing: bool,
 }
 
 /// Things the music panel can ask the session to do.

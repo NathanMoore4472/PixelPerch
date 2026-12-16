@@ -312,6 +312,11 @@ it.
 - **Hover**: the open island lightens the region under the pointer
   (`ui::hit::hover_region`), fading in over `HOVER_MS`. Sliders and regions
   covering much of the tab are left alone.
+- **Player switcher** in the Music tab: with more than one player, pills
+  under the seek bar (`draw_switcher`). A pick (`session::choose`, not kept)
+  comes before `music.player` until it closes or another starts playing
+  after it (`timeline::choice_holds`). One pill per app, so two YouTube tabs
+  in one browser are one pill.
 - **Song popup** (`popups.song`) and the classic Sound dialog button in Quick
   Controls.
 - **Tray on the dock**: `taskbar.tray_max` sets how many icons are on it, in

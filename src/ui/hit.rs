@@ -31,6 +31,8 @@ pub enum Action {
     Ai(usize),
     /// One of the places the empty Music tab offers.
     Listen(usize),
+    /// Show the Music tab's player with this app id, chosen in the tab.
+    MusicPlayer(String),
     /// The music panel's volume bar (a drag region).
     VolumeBar,
     /// Set the speaker volume (0..=1), from the volume bar.
