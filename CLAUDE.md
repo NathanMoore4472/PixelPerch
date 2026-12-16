@@ -305,6 +305,8 @@ it.
   the config, one entry per `gateways::key`. Picking one writes `[ignition]
   gateway` and `project` with `settings::edit::save_keys`. Paste URL reads the
   clipboard (`gateways::from_pasted`).
+  The overview shows the starred ones as chips along the bottom (`chip_row`);
+  then its card is lower and packed tighter (`trial_rows`).
 - **Hover**: the open island lightens the region under the pointer
   (`ui::hit::hover_region`), fading in over `HOVER_MS`. Sliders and regions
   covering much of the tab are left alone.

@@ -235,6 +235,10 @@ expired. On the right:
 - **Gateway**: opens the gateway's page, where an expired trial is reset.
 - **Live project**: opens the project's Perspective session.
 
+Starred gateways sit along the bottom, so switching to one is a single click.
+The one in use is filled in, and a green dot shows where a Designer is open.
+Those that don't fit are counted in one "+3" that opens **Starred**.
+
 **Gateways**: every gateway this PC knows, so you don't type addresses.
 They come from the Designer Launcher (the gateways you added there), from open
 Designers (whose title names the gateway and project: those come first, marked

@@ -1,7 +1,8 @@
 //! The Ignition tab. Overview: the gateway's trial on the left, counting
-//! down, and three buttons on the right (the Designer, the gateway, the live
-//! project). Gateways and Starred: every gateway known, to star and to pick
-//! the one the overview uses. A pasted address is added to them.
+//! down, three buttons on the right (the Designer, the gateway, the live
+//! project), and the starred gateways along the bottom, one click away.
+//! Gateways and Starred: every gateway known, to star and to pick the one
+//! the overview uses. A pasted address is added to them.
 
 use windows::Win32::System::SystemInformation::GetTickCount64;
 
@@ -57,6 +58,12 @@ const PAD: f32 = 14.0;
 const RADIUS: f32 = 14.0;
 const TOP_H: f32 = 26.0;
 const ROW_H: f32 = 40.0;
+/// The starred gateways along the bottom of the overview.
+const CHIP_H: f32 = 28.0;
+const CHIP_GAP: f32 = 6.0;
+const CHIP_MAX_W: f32 = 170.0;
+/// The chip that stands for the starred gateways that didn't fit.
+const MORE_W: f32 = 44.0;
 const ROW_GAP: f32 = 2.0;
 const WHEEL_STEP: f32 = 40.0;
 /// How long a button that couldn't do its job says so.
@@ -99,12 +106,71 @@ fn stacked(r: RectF, i: usize, n: usize) -> RectF {
     RectF { y: r.y + i as f32 * (h + GAP), h, ..r }
 }
 
+/// Where the trial card puts its clock, bar and note. With starred gateways
+/// along the bottom the card is lower, and they are packed tighter.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct TrialRows {
+    inner: RectF,
+    big: RectF,
+    clock: f32,
+    word: RectF,
+    word_size: f32,
+    bar: RectF,
+    detail: RectF,
+}
+
+fn trial_rows(card: RectF) -> TrialRows {
+    let compact = card.h < 160.0;
+    let inner = card.inset(if compact { 12.0 } else { PAD });
+    // Below the heading: the clock, its bar and a note, sharing what is left
+    // above and below them.
+    let (head, big_h, bar_at, detail_at, detail_h) = if compact { (22.0, 40.0, 44.0, 54.0, 32.0) } else { (28.0, 48.0, 58.0, 76.0, 34.0) };
+    let block = detail_at + detail_h;
+    let top = inner.y + head + ((inner.h - head - block) / 2.0).max(0.0);
+    let big = RectF { y: top, h: big_h, ..inner };
+    TrialRows {
+        inner,
+        big,
+        clock: if compact { 30.0 } else { 38.0 },
+        word: RectF { y: top + if compact { 5.0 } else { 8.0 }, h: 30.0, ..inner },
+        word_size: if compact { 17.0 } else { 19.0 },
+        bar: RectF { y: top + bar_at, h: 6.0, ..inner },
+        detail: RectF { y: top + detail_at, h: detail_h, ..inner },
+    }
+}
+
 /// The part of `a` inside `r`: what can be clicked of a row scrolled half
 /// out of the list.
 fn within(a: RectF, r: RectF) -> Option<RectF> {
     let (x0, y0) = (a.x.max(r.x), a.y.max(r.y));
     let (x1, y1) = ((a.x + a.w).min(r.x + r.w), (a.y + a.h).min(r.y + r.h));
     (x1 - x0 >= 1.0 && y1 - y0 >= 1.0).then_some(RectF { x: x0, y: y0, w: x1 - x0, h: y1 - y0 })
+}
+
+/// A chip on the overview: a starred gateway (its number), or how many more
+/// there are.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Chip {
+    Gateway(usize, RectF),
+    More(usize, RectF),
+}
+
+/// Chips of `widths` from the left of `r`, as many as fit; when not all do,
+/// the last place says how many more.
+fn chip_row(r: RectF, widths: &[f32]) -> Vec<Chip> {
+    let mut out = Vec::new();
+    let mut x = r.x;
+    for (i, w) in widths.iter().enumerate() {
+        let after = widths.len() - i - 1;
+        let room = r.x + r.w - if after > 0 { MORE_W + CHIP_GAP } else { 0.0 };
+        if x + w > room {
+            out.push(Chip::More(widths.len() - i, RectF { x, w: MORE_W, ..r }));
+            return out;
+        }
+        out.push(Chip::Gateway(i, RectF { x, w: *w, ..r }));
+        x += w + CHIP_GAP;
+    }
+    out
 }
 
 /// "localhost:8088 · Demo": where it is, and its project when one is known.
@@ -223,6 +289,10 @@ impl IgnitionPanel {
     /// written to `[ignition]` in config.toml, as if typed there.
     fn use_gateway(&mut self, address: &str) {
         let Some(g) = self.gateways().into_iter().find(|g| key(&g.address) == key(address)) else { return };
+        if g.active && g.project == self.cfg.project.trim() {
+            self.view = View::Overview;
+            return;
+        }
         use crate::settings::edit::{save_keys, toml_string};
         match save_keys("ignition", &[("gateway", &toml_string(&g.address)), ("project", &toml_string(&g.project))]) {
             Ok(cfg) => {
@@ -344,7 +414,8 @@ impl IgnitionPanel {
     fn draw_trial(&self, p: &mut Painter, r: RectF) {
         let theme = p.theme.clone();
         p.round_rect(r, RADIUS, fade(theme.text, 0x10));
-        let inner = r.inset(PAD);
+        let rows = trial_rows(r);
+        let inner = rows.inner;
         p.push_clip(r);
         let small = TextStyle { size: 11.5, color: theme.subtext, ..TextStyle::default() };
         let head = RectF { h: 18.0, ..inner };
@@ -356,15 +427,10 @@ impl IgnitionPanel {
             p.text(host(b), RectF { x: head.x + head.w - host_w, w: host_w, ..head }, &TextStyle { align: Align::Right, ..small });
         }
 
-        // The clock, its bar and a note take 110 under the heading; what is
-        // left is shared above and below.
-        let top = inner.y + 28.0 + ((inner.h - 138.0) / 2.0).max(0.0);
-        let big = RectF { y: top, h: 48.0, ..inner };
         let word = |p: &mut Painter, text: &str, color: Rgba| {
-            p.text(text, RectF { y: big.y + 8.0, h: 30.0, ..big }, &TextStyle { size: 19.0, weight: 700, color, ..TextStyle::default() });
+            p.text(text, rows.word, &TextStyle { size: rows.word_size, weight: 700, color, ..TextStyle::default() });
         };
-        let detail = RectF { y: top + 76.0, h: 34.0, ..inner };
-        let bar = RectF { y: top + 58.0, h: 6.0, ..inner };
+        let clock_style = |color| TextStyle { size: rows.clock, weight: 700, color, mono: true, ..TextStyle::default() };
         let wrap = TextStyle { size: 11.5, color: theme.subtext, ellipsis: false, ..TextStyle::default() };
         match (&self.trial, self.left()) {
             (_, Some(left)) => {
@@ -373,18 +439,18 @@ impl IgnitionPanel {
                     Urgency::Low => WARN,
                     Urgency::Critical => DANGER,
                 };
-                p.text(&clock(left), big, &TextStyle { size: 38.0, weight: 700, color, mono: true, ..TextStyle::default() });
-                p.progress(bar, fraction(left), color);
+                p.text(&clock(left), rows.big, &clock_style(color));
+                p.progress(rows.bar, fraction(left), color);
             }
             (Trial::Expired, _) => {
-                p.text(&clock(0), big, &TextStyle { size: 38.0, weight: 700, color: DANGER, mono: true, ..TextStyle::default() });
-                p.progress(bar, 0.0, DANGER);
-                p.text(&format!("{} · {}", tr("Trial expired"), tr("Reset it on the gateway's page")), detail, &wrap);
+                p.text(&clock(0), rows.big, &clock_style(DANGER));
+                p.progress(rows.bar, 0.0, DANGER);
+                p.text(&format!("{} · {}", tr("Trial expired"), tr("Reset it on the gateway's page")), rows.detail, &wrap);
             }
             (Trial::Licensed, _) => word(p, tr("Licensed"), OK),
             (Trial::NeedsKey, _) => {
                 word(p, tr("Needs an API key"), WARN);
-                p.text(tr("Add an API key under [ignition] in config.toml"), detail, &wrap);
+                p.text(tr("Add an API key under [ignition] in config.toml"), rows.detail, &wrap);
             }
             (Trial::NoApi, _) => word(p, tr("Needs Ignition 8.3"), theme.subtext),
             (Trial::Unreachable, _) => word(p, tr("Gateway not reachable"), theme.subtext),
@@ -428,6 +494,15 @@ impl IgnitionPanel {
     }
 
     fn draw_overview(&self, p: &mut Painter, area: RectF, hits: &mut Vec<HitRegion>) {
+        // Starred gateways take the bottom, when there are any.
+        let starred: Vec<Gw> = self.gateways().into_iter().filter(|g| g.starred).collect();
+        let area = if starred.is_empty() {
+            area
+        } else {
+            let main = RectF { h: area.h - CHIP_H - GAP, ..area };
+            self.draw_chips(p, RectF { y: main.y + main.h + GAP, h: CHIP_H, ..area }, &starred, hits);
+            main
+        };
         let card = RectF { w: card_width(area), ..area };
         let right = RectF { x: card.x + card.w + GAP, w: area.w - card.w - GAP, ..area };
         self.draw_trial(p, card);
@@ -452,6 +527,34 @@ impl IgnitionPanel {
         let project = self.cfg.project.trim();
         let sub = if project.is_empty() { tr("No project set") } else { project };
         self.button(p, stacked(right, 2, 3), GLYPH_LIVE, tr("Live project"), sub, IgnitionAction::Live, false, live.is_some(), false, hits);
+    }
+
+    /// The starred gateways in a row, the one in use filled in; those that
+    /// don't fit become one "+3" that opens Starred.
+    fn draw_chips(&self, p: &mut Painter, r: RectF, gws: &[Gw], hits: &mut Vec<HitRegion>) {
+        let theme = p.theme.clone();
+        let st = TextStyle { size: 11.5, weight: 600, color: theme.text, ..TextStyle::default() };
+        let widths: Vec<f32> = gws.iter().map(|g| (p.text_width(&g.name, &st) + 24.0 + if g.designer.is_some() { 11.0 } else { 0.0 }).ceil().min(CHIP_MAX_W)).collect();
+        for chip in chip_row(r, &widths) {
+            match chip {
+                Chip::Gateway(i, b) => {
+                    let g = &gws[i];
+                    p.round_rect(b, 9.0, if g.active { theme.accent } else { fade(theme.text, 0x12) });
+                    let mut tx = b.x + 12.0;
+                    if g.designer.is_some() {
+                        p.round_rect(RectF { x: tx, y: b.y + b.h / 2.0 - 3.0, w: 6.0, h: 6.0 }, 3.0, OK);
+                        tx += 11.0;
+                    }
+                    p.text(&g.name, RectF { x: tx, w: b.x + b.w - 12.0 - tx, ..b }, &TextStyle { color: if g.active { ON_ACCENT } else { theme.text }, ..st });
+                    hits.push(HitRegion { rect: b, action: Action::Ignition(IgnitionAction::Use(g.address.clone())), drag: false });
+                }
+                Chip::More(n, b) => {
+                    p.round_rect(b, 9.0, fade(theme.text, 0x12));
+                    p.text(&format!("+{n}"), b, &TextStyle { color: theme.subtext, align: Align::Center, ..st });
+                    hits.push(HitRegion { rect: b, action: Action::Ignition(IgnitionAction::Show(View::Starred)), drag: false });
+                }
+            }
+        }
     }
 
     fn draw_list(&mut self, p: &mut Painter, r: RectF, hits: &mut Vec<HitRegion>) {
@@ -667,13 +770,61 @@ mod tests {
     #[test]
     fn three_buttons_fit_beside_the_clock_at_any_width() {
         for w in [496.0, 528.0, 700.0] {
-            let hits = draw(&mut sample(Trial::Left(4078), Some("Demo - Local")), "ignition", w);
-            let got = actions(&hits);
-            assert_eq!(&got[got.len() - 3..], [IgnitionAction::Designer, IgnitionAction::Gateway, IgnitionAction::Live]);
-            assert!(got.contains(&IgnitionAction::Paste) && got.contains(&IgnitionAction::Show(View::Starred)));
-            let card = card_width(RectF { x: 0.0, y: 0.0, w, h: 202.0 });
-            assert!(hits[hits.len() - 3..].iter().all(|h| h.rect.x > card && h.rect.w >= 180.0), "{w}: {hits:?}");
+            for stars in [true, false] {
+                let mut p = sample(Trial::Left(4078), Some("Demo - Local"));
+                if !stars {
+                    p.kept.gateways.clear();
+                }
+                let hits = draw(&mut p, "ignition", w);
+                let main = [IgnitionAction::Designer, IgnitionAction::Gateway, IgnitionAction::Live];
+                let buttons: Vec<&HitRegion> = hits.iter().filter(|h| matches!(&h.action, Action::Ignition(a) if main.contains(a))).collect();
+                assert_eq!(buttons.len(), 3);
+                let got = actions(&hits);
+                assert!(got.contains(&IgnitionAction::Paste) && got.contains(&IgnitionAction::Show(View::Starred)));
+                let card = card_width(RectF { x: 0.0, y: 0.0, w, h: 202.0 });
+                assert!(buttons.iter().all(|h| h.rect.x > card && h.rect.w >= 180.0 && h.rect.h >= 36.0), "{w}: {hits:?}");
+            }
         }
+    }
+
+    #[test]
+    fn the_overview_shows_the_starred_gateways_below() {
+        let mut p = sample(Trial::Left(4078), None);
+        p.kept.star("http://10.0.0.7:8088", "Test bench", true);
+        let hits = draw(&mut p, "ignition-stars", 528.0);
+        let chips: Vec<&HitRegion> = hits.iter().filter(|h| matches!(&h.action, Action::Ignition(IgnitionAction::Use(_)))).collect();
+        assert_eq!(chips.len(), 2);
+        assert!(chips.iter().all(|h| h.rect.y + h.rect.h <= 202.01 && h.rect.y >= 202.0 - CHIP_H - 0.01), "along the bottom: {chips:?}");
+        let buttons = hits.iter().filter(|h| h.action == Action::Ignition(IgnitionAction::Live)).count();
+        assert_eq!(buttons, 1, "the buttons stay");
+        p.kept.gateways.clear();
+        let hits = draw(&mut p, "ignition-no-stars", 528.0);
+        assert!(!hits.iter().any(|h| matches!(&h.action, Action::Ignition(IgnitionAction::Use(_)))));
+    }
+
+    #[test]
+    fn starred_gateways_that_dont_fit_are_counted_in_one_chip() {
+        let r = RectF { x: 0.0, y: 170.0, w: 500.0, h: CHIP_H };
+        assert_eq!(chip_row(r, &[100.0, 100.0]), [Chip::Gateway(0, RectF { w: 100.0, ..r }), Chip::Gateway(1, RectF { x: 106.0, w: 100.0, ..r })]);
+        let many = chip_row(r, &[150.0; 6]);
+        assert_eq!(many.len(), 3, "{many:?}");
+        assert_eq!(many[2], Chip::More(4, RectF { x: 312.0, w: MORE_W, ..r }));
+        let last = chip_row(r, &[150.0, 150.0, 150.0]);
+        assert!(matches!(last[2], Chip::Gateway(2, b) if b.x + b.w <= 500.0), "the last one may use the room kept for the count");
+        assert!(chip_row(r, &[]).is_empty());
+    }
+
+    #[test]
+    fn the_trial_card_fits_low_and_tall() {
+        for h in [132.0, 168.0] {
+            let card = RectF { x: 0.0, y: 34.0, w: 243.0, h };
+            let rows = trial_rows(card);
+            for (what, r) in [("clock", rows.big), ("bar", rows.bar), ("note", rows.detail), ("word", rows.word)] {
+                assert!(r.y >= rows.inner.y + 18.0 && r.y + r.h <= card.y + card.h + 0.01, "{h}: the {what} at {r:?}");
+            }
+            assert!(rows.bar.y >= rows.big.y + rows.big.h - 4.0 && rows.detail.y >= rows.bar.y + rows.bar.h, "{h}: in order");
+        }
+        assert!(trial_rows(RectF { x: 0.0, y: 0.0, w: 243.0, h: 132.0 }).clock < trial_rows(RectF { x: 0.0, y: 0.0, w: 243.0, h: 168.0 }).clock);
     }
 
     #[test]
