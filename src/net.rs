@@ -3,9 +3,9 @@
 //! Windows' web cache; what is kept, the callers keep in the data folder.
 
 use windows::Foundation::Uri;
-use windows::Storage::Streams::{DataReader, InputStreamOptions};
+use windows::Storage::Streams::{DataReader, InputStreamOptions, UnicodeEncoding};
 use windows::Web::Http::Filters::{HttpBaseProtocolFilter, HttpCacheReadBehavior, HttpCacheWriteBehavior, HttpCookieUsageBehavior};
-use windows::Web::Http::{HttpClient, HttpCompletionOption, HttpMethod, HttpRequestMessage, HttpResponseMessage};
+use windows::Web::Http::{HttpClient, HttpCompletionOption, HttpMethod, HttpRequestMessage, HttpResponseMessage, HttpStringContent};
 use windows::Win32::System::Com::{COINIT_MULTITHREADED, CoInitializeEx};
 use windows::core::{HSTRING, Result};
 
@@ -57,7 +57,20 @@ impl Net {
         for &(name, value) in headers {
             req.Headers()?.TryAppendWithoutValidation(&HSTRING::from(name), &HSTRING::from(value))?;
         }
-        let resp = self.0.SendRequestWithOptionAsync(&req, HttpCompletionOption::ResponseHeadersRead)?.join()?;
+        self.send(&req, most)
+    }
+
+    /// Sends `json` and gives the status code and text of the answer (the
+    /// Claude tab renewing Claude Code's sign-in). Bigger answers are refused.
+    pub fn post_json(&self, url: &str, json: &str, most: u32) -> Result<(u16, Option<String>)> {
+        let req = HttpRequestMessage::Create(&HttpMethod::Post()?, &Uri::CreateUri(&HSTRING::from(url))?)?;
+        let body = HttpStringContent::CreateFromStringWithEncodingAndMediaType(&HSTRING::from(json), UnicodeEncoding::Utf8, &HSTRING::from("application/json"))?;
+        req.SetContent(&body)?;
+        self.send(&req, most)
+    }
+
+    fn send(&self, req: &HttpRequestMessage, most: u32) -> Result<(u16, Option<String>)> {
+        let resp = self.0.SendRequestWithOptionAsync(req, HttpCompletionOption::ResponseHeadersRead)?.join()?;
         let code = resp.StatusCode()?.0.clamp(0, u16::MAX as i32) as u16;
         let said = resp.Content()?.Headers()?.ContentLength().ok().and_then(|n| n.Value().ok());
         if said.is_some_and(|n| n > u64::from(most)) {

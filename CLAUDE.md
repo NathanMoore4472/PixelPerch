@@ -312,8 +312,12 @@ it.
 - **Claude** (`src/claude/`): usage limits and chats that wait. While the
   tab is open, `usage::Watch` asks `api.anthropic.com/api/oauth/usage` once
   a minute, as Claude Code's `/usage` does: undocumented, with the token from
-  Claude Code's `.credentials.json` (only read, never logged or kept; an
-  expired one is not sent). Unexpected answers show as `Usage::Changed`. The
+  Claude Code's `.credentials.json`. Only the terminal's Claude Code renews
+  that token (it lasts hours; the desktop app keeps its own sign-in, sealed),
+  so `usage::renew` does it as Claude Code 2.1 does (`TOKEN_URL`,
+  `CLIENT_ID`, read out of its exe) and writes the file back at once
+  (`write_whole`): each renewal token works once. Never logged. A refused
+  renewal isn't tried again until the file changes. Unexpected answers show as `Usage::Changed`. The
   chats are the Claude app's notifications (`panel::is_claude`), taken from
   the Notifications tab's `AppEvent::Notifications`, so they need that tab;
   its popups already cover them. Unseen ones make the strip badge.

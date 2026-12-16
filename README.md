@@ -276,11 +276,15 @@ five-hour limit) and of this week is used, with bars that turn amber at 75 %
 and red at 90 %, and when each starts again. Claude has no public way to read
 these. The tab does what Claude Code's `/usage` does: it reads the sign-in that
 Claude Code keeps in `.claude\.credentials.json` in your user folder (or in
-`CLAUDE_CONFIG_DIR`) and asks Anthropic. The file is only read. The sign-in
-goes only to Anthropic and is never logged, shown or saved. It is asked once a
-minute while the tab is open, and never otherwise. When Claude Code's sign-in
-has run out, the tab says so until Claude Code has run again. Anthropic can
-change this at any time; then the tab says the answer changed.
+`CLAUDE_CONFIG_DIR`) and asks Anthropic, once a minute while the tab is open
+and never otherwise. That sign-in lasts a few hours, and only Claude Code in a
+terminal renews it, so if you use Claude Code in the desktop app it is usually
+out of date. Then the tab renews it the way Claude Code does, and writes the
+new one back into that file straight away, because the old one stops working.
+The sign-in goes only to Anthropic and is never logged or shown. If it can't be
+renewed any more, the tab asks you to sign in to Claude Code again
+(`claude`, then `/login`). Anthropic can change all this at any time; then the
+tab says the answer changed.
 
 **Needs you** on the right: the Claude app's notifications, newest first, for
 chats that finished or wait for you. A click opens Claude. Chats you haven't
@@ -353,7 +357,7 @@ files is sent.
 | Your calendar's service (Google Calendar, Outlook, Todoist) | every half hour, once you pasted its link in Settings, Calendar | a request for that calendar, by its link |
 | Google | only when you pick "Search the web for …" | the words you typed |
 | Your Ignition gateway | every 30 seconds while the Ignition tab is open | a request for its trial time, with your API key if you set one |
-| Anthropic | once a minute while the Claude tab is open, if Claude Code is signed in | a request for your plan's usage, with Claude Code's sign-in |
+| Anthropic | once a minute while the Claude tab is open, if Claude Code is signed in | a request for your plan's usage with Claude Code's sign-in, and a request to renew that sign-in when it has run out |
 
 As with any website, these services see your internet address. The whole
 [privacy page](PRIVACY.md) is short, too.

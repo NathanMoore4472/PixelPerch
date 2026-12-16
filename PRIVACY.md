@@ -42,7 +42,7 @@ can leave them out. Pictures and settings are ordinary files in both.
 | Your calendar's service (Google Calendar, Outlook, Todoist) | every half hour, once you pasted a calendar's link in Settings | a request for that calendar, by its link |
 | Google | only when you pick "Search the web for …", in your browser | the words you typed |
 | Your Ignition gateway (the address you set; your own PC at first) | every 30 seconds while the Ignition tab is open | a request for its trial time, with your API key if you set one |
-| [Anthropic](https://www.anthropic.com) | once a minute while the Claude tab is open, if Claude Code is signed in on your PC | a request for your Claude plan's usage, with Claude Code's sign-in, which is only read and never saved |
+| [Anthropic](https://www.anthropic.com) | once a minute while the Claude tab is open, if Claude Code is signed in on your PC | a request for your Claude plan's usage with Claude Code's sign-in; when that sign-in has run out, a request to renew it, and the renewed one is written back into Claude Code's own file |
 | GitHub | only the copy from GitHub: every ten minutes, with "Look for updates" on | a request for the newest version |
 
 As with any website, these services see your internet address, and their own
