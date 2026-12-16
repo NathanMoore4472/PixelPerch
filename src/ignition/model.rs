@@ -6,6 +6,8 @@ use std::path::PathBuf;
 
 use serde_json::Value;
 
+use super::gateways::{same_gateway, split_title};
+
 /// A whole trial: two hours, the most a gateway gives.
 pub const TRIAL_S: u64 = 2 * 60 * 60;
 
@@ -158,22 +160,24 @@ fn designer_like(w: &Win) -> bool {
     !t.is_empty() && (t.contains(" - ") || t.contains("designer"))
 }
 
-/// The Designer's window. It runs in the launcher's Java with the title
-/// "<project> - <gateway's name>". Vision clients run in the same Java, so
-/// a title with the chosen project wins, then one that looks like a
-/// Designer's.
-pub fn designer_of<'a>(wins: &'a [Win], project: &str) -> Option<&'a Win> {
-    let project = project.trim().to_lowercase();
-    let titled = |w: &&Win| {
-        let t = w.title.to_lowercase();
-        !project.is_empty() && (t == project || t.starts_with(&format!("{project} - ")))
+/// The Designer to switch to. It runs in the launcher's Java with the title
+/// "<project> - <gateway's name>", and Vision clients run in the same Java.
+/// The best is on the gateway in use (`gateway`: the names it goes by), with
+/// its project; of equally good ones, one that isn't in front already
+/// (`front`), so the button always switches when it can.
+pub fn designer_for<'a>(wins: &'a [Win], project: &str, gateway: &[&str], front: isize) -> Option<&'a Win> {
+    let project = project.trim();
+    let score = |w: &Win| {
+        let (p, g) = split_title(&w.title).unwrap_or(("", ""));
+        let on_gateway = !g.is_empty() && gateway.iter().any(|n| same_gateway(g, n));
+        let on_project = !project.is_empty() && (p.eq_ignore_ascii_case(project) || w.title.trim().eq_ignore_ascii_case(project));
+        2 * u8::from(on_gateway) + u8::from(on_project)
     };
-    let java: Vec<&Win> = wins.iter().filter(|w| is_java(w)).collect();
-    java.iter()
-        .copied()
-        .find(|w| titled(w) && (is_ignition_java(w) || designer_like(w)))
-        .or_else(|| java.iter().copied().find(|w| is_ignition_java(w) && designer_like(w)))
-        .or_else(|| java.iter().copied().find(|w| w.title.to_lowercase().contains("ignition designer")))
+    let looks_right = |w: &Win| (is_ignition_java(w) && designer_like(w)) || w.title.to_lowercase().contains("ignition designer") || score(w) > 0;
+    let found: Vec<&Win> = wins.iter().filter(|w| is_java(w) && looks_right(w)).collect();
+    let best = found.iter().map(|w| score(w)).max()?;
+    let top: Vec<&Win> = found.into_iter().filter(|w| score(w) == best).collect();
+    top.iter().copied().find(|w| w.hwnd != front).or(top.first().copied())
 }
 
 /// Every window that looks like a Designer, to tell which gateways have one
@@ -286,17 +290,29 @@ mod tests {
             win(4, "Demo - Local Gateway", java),
             win(5, "Designer Launcher", r"C:\Users\me\AppData\Roaming\Inductive Automation\Designer Launcher\designerlauncher.exe"),
         ];
-        assert_eq!(designer_of(&wins, "").map(|w| w.hwnd), Some(4), "a Designer's title");
-        assert_eq!(designer_of(&wins, "demo").map(|w| w.hwnd), Some(4));
+        assert_eq!(designer_for(&wins, "", &[], 0).map(|w| w.hwnd), Some(4), "a Designer's title");
+        assert_eq!(designer_for(&wins, "demo", &[], 4).map(|w| w.hwnd), Some(4), "the only one, though in front");
         assert_eq!(launcher_of(&wins).map(|w| w.hwnd), Some(5));
-        let two = [win(6, "Other - Local Gateway", java), win(7, "Demo - Local Gateway", java)];
-        assert_eq!(designer_of(&two, "Demo").map(|w| w.hwnd), Some(7), "the chosen project wins");
-        assert_eq!(designer_of(&two, "").map(|w| w.hwnd), Some(6));
-        assert_eq!(designer_of(&[win(2, "Minecraft - 1.21", other), win(3, "Overview", java)], ""), None, "not another program's Java, nor a Vision client");
-        assert_eq!(designer_of(&[win(8, "Ignition Designer", other)], "").map(|w| w.hwnd), Some(8));
-        assert_eq!(designer_of(&[], "Demo"), None);
+        assert_eq!(designer_for(&[win(2, "Minecraft - 1.21", other), win(3, "Overview", java)], "", &[], 0), None, "not another program's Java, nor a Vision client");
+        assert_eq!(designer_for(&[win(8, "Ignition Designer", other)], "", &[], 0).map(|w| w.hwnd), Some(8));
+        assert_eq!(designer_for(&[], "Demo", &["Local"], 0), None);
         let all: Vec<isize> = designers(&wins).iter().map(|w| w.hwnd).collect();
         assert_eq!(all, [4], "not the launcher, a Vision client or another program");
+    }
+
+    #[test]
+    fn the_designer_on_the_gateway_in_use_wins_over_the_one_in_front() {
+        let java = r"C:\Users\me\AppData\Roaming\Inductive Automation\Designer Launcher\jre\bin\java.exe";
+        // In Z order: the one in front first.
+        let wins = [win(4, "Demo - Local", java), win(9, "Lines - TestBench", java), win(7, "Demo - TestBench", java)];
+        assert_eq!(designer_for(&wins, "", &["TestBench"], 4).map(|w| w.hwnd), Some(9), "its gateway");
+        assert_eq!(designer_for(&wins, "Demo", &["TestBench", "Test bench"], 4).map(|w| w.hwnd), Some(7), "its gateway and project");
+        assert_eq!(designer_for(&wins, "Lines", &[], 4).map(|w| w.hwnd), Some(9), "its project");
+        assert_eq!(designer_for(&wins, "", &["Local"], 4).map(|w| w.hwnd), Some(4), "the right one is in front already");
+        assert_eq!(designer_for(&wins, "", &[], 4).map(|w| w.hwnd), Some(9), "none better: not the one in front");
+        assert_eq!(designer_for(&wins[..1], "", &[], 4).map(|w| w.hwnd), Some(4));
+        let elsewhere = [win(3, "Lines - TestBench", r"D:\jdk\bin\javaw.exe")];
+        assert_eq!(designer_for(&elsewhere, "", &["TestBench"], 0).map(|w| w.hwnd), Some(3), "its own Java somewhere else, but its gateway's name");
     }
 
     #[test]

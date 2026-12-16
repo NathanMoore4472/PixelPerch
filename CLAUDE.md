@@ -292,7 +292,9 @@ it.
   `X-Ignition-API-Token`) and looks for a Designer window every 3 s; the tab
   counts down by itself in between. The Designer is found by its program
   (the launcher's java/javaw) and title ("<project> - <gateway>"), in
-  `model::designer_of`; the button switches to it, else to the Designer
+  `model::designer_for`: the one on the gateway in use and its project wins,
+  and of equally good ones not the window already in front (else switching
+  from one Designer to another did nothing). The button switches to it, else to the Designer
   Launcher's window, else starts the launcher (setting, its uninstall entry,
   usual places). The launcher can't be told a gateway or project, so the
   Designer can't be opened straight into one. Never resets the trial: IA

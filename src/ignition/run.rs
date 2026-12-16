@@ -11,7 +11,7 @@ use std::time::{Duration, Instant};
 use windows::Win32::System::Registry::{HKEY, HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE, RRF_RT_REG_SZ, RegGetValueW};
 use windows::core::{PCWSTR, w};
 
-use super::model::{Trial, Win, designer_of, designers, launcher_places, trial_from};
+use super::model::{Trial, Win, designer_for, designers, launcher_places, trial_from};
 use crate::events::{AppEvent, EventSender};
 use crate::log;
 use crate::net::Net;
@@ -44,7 +44,8 @@ pub struct Watch {
 
 impl Watch {
     /// `trial_url`: `None` when no gateway is set, and then it isn't asked.
-    pub fn start(round: u64, trial_url: Option<String>, api_key: String, project: String, tx: EventSender) -> Watch {
+    /// `gateway`: the names the gateway in use goes by, to tell its Designer.
+    pub fn start(round: u64, trial_url: Option<String>, api_key: String, project: String, gateway: Vec<String>, tx: EventSender) -> Watch {
         let alive = Arc::new(AtomicBool::new(true));
         let mine = alive.clone();
         crate::net::spawn("ignition-watch", move || {
@@ -55,7 +56,8 @@ impl Watch {
             while mine.load(Ordering::Relaxed) {
                 if Instant::now() >= next_look {
                     let wins = windows_now();
-                    let title = designer_of(&wins, &project).map(|w| w.title.clone());
+                    let names: Vec<&str> = gateway.iter().map(String::as_str).collect();
+                    let title = designer_for(&wins, &project, &names, 0).map(|w| w.title.clone());
                     let all: Vec<String> = designers(&wins).into_iter().map(|w| w.title.clone()).collect();
                     let now = (title, all);
                     if seen.as_ref() != Some(&now) {

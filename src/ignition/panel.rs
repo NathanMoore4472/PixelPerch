@@ -7,7 +7,7 @@
 use windows::Win32::System::SystemInformation::GetTickCount64;
 
 use super::gateways::{Gw, Kept, Launcher, from_pasted, key, merge, read_launcher};
-use super::model::{Trial, Urgency, base, clock, designer_of, fraction, host, launcher_of, left_now, live_url, trial_url, urgency};
+use super::model::{Trial, Urgency, base, clock, designer_for, fraction, host, launcher_of, left_now, live_url, trial_url, urgency};
 use super::run::{News, Watch, find_launcher, windows_now};
 use crate::config::{IgnitionCfg, Rgba};
 use crate::events::{AppEvent, EventSender};
@@ -278,11 +278,17 @@ impl IgnitionPanel {
         }
     }
 
+    /// The names the gateway in use goes by, as an open Designer's title
+    /// would end: the launcher's name for it, and its own.
+    fn gateway_names(&self) -> Vec<String> {
+        self.gateways().into_iter().find(|g| g.active).map(|g| vec![g.gateway_name, g.name]).unwrap_or_default().into_iter().filter(|n| !n.is_empty()).collect()
+    }
+
     /// Asks the gateway in use and looks for Designers, from now on.
     fn start_watch(&mut self) {
         self.round += 1;
         let url = self.base().map(|b| trial_url(&b));
-        self.watch = Some(Watch::start(self.round, url, self.cfg.api_key.clone(), self.cfg.project.clone(), self.tx.clone()));
+        self.watch = Some(Watch::start(self.round, url, self.cfg.api_key.clone(), self.cfg.project.clone(), self.gateway_names(), self.tx.clone()));
     }
 
     /// Makes the gateway at `address` the one in use, with its project:
@@ -343,7 +349,10 @@ impl IgnitionPanel {
     /// launcher. False: there was nothing to do it with.
     fn designer(&mut self) -> bool {
         let wins = windows_now();
-        if let Some(w) = designer_of(&wins, &self.cfg.project).or_else(|| launcher_of(&wins)) {
+        let names = self.gateway_names();
+        let names: Vec<&str> = names.iter().map(String::as_str).collect();
+        let front = crate::taskbar::winwatch::foreground().unwrap_or(0);
+        if let Some(w) = designer_for(&wins, &self.cfg.project, &names, front).or_else(|| launcher_of(&wins)) {
             crate::taskbar::winwatch::activate(w.hwnd);
             return true;
         }

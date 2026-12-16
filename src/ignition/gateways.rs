@@ -199,11 +199,21 @@ pub fn split_title(title: &str) -> Option<(&str, &str)> {
     (!project.is_empty() && !gateway.is_empty()).then_some((project, gateway))
 }
 
+/// Whether the gateway part of a Designer's title names this gateway: the
+/// same name, or that name followed by more (" - Dev").
+pub fn same_gateway(part: &str, name: &str) -> bool {
+    let (part, name) = (part.trim().to_lowercase(), name.trim().to_lowercase());
+    !name.is_empty() && (part == name || part.starts_with(&format!("{name} - ")))
+}
+
 /// One gateway as the lists show it.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Gw {
     pub address: String,
     pub name: String,
+    /// The gateway's own name, from the Designer Launcher; empty when not
+    /// from there.
+    pub gateway_name: String,
     /// The project its Live button opens: kept, else the one open in its
     /// Designer, else the one in the settings when it is the one in use.
     pub project: String,
@@ -250,15 +260,16 @@ pub fn merge(launcher: &[Launcher], kept: &Kept, designers: &[String], current: 
     }
     for t in designers {
         let Some((project, gateway)) = split_title(t) else { continue };
-        if let Some((g, _)) = out.iter_mut().find(|(g, gn)| gn.eq_ignore_ascii_case(gateway) || g.name.eq_ignore_ascii_case(gateway)) {
+        if let Some((g, _)) = out.iter_mut().find(|(g, gn)| same_gateway(gateway, gn) || same_gateway(gateway, &g.name)) {
             g.designer.get_or_insert_with(|| project.to_string());
             if g.project.is_empty() {
                 g.project = project.to_string();
             }
         }
     }
-    let mut list: Vec<Gw> = out.into_iter().map(|(mut g, _)| {
+    let mut list: Vec<Gw> = out.into_iter().map(|(mut g, gn)| {
         g.active = active.as_deref() == Some(key(&g.address).as_str());
+        g.gateway_name = gn;
         g
     }).collect();
     list.sort_by(|a, b| {
@@ -345,6 +356,8 @@ mod tests {
         assert_eq!(split_title("Aldi_Bardon - Bardon SCADA - Dev"), Some(("Aldi_Bardon", "Bardon SCADA - Dev")));
         assert_eq!(split_title("Ignition Designer"), None);
         assert_eq!(split_title(" - Local"), None);
+        assert!(same_gateway("Bardon SCADA", "bardon scada") && same_gateway("Bardon SCADA - Dev", "Bardon SCADA"));
+        assert!(!same_gateway("Bardon SCADA2", "Bardon SCADA") && !same_gateway("Local", ""));
     }
 
     #[test]
