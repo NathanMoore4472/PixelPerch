@@ -750,3 +750,17 @@ No starred gateways	Нет избранных шлюзов
 Star a gateway in Gateways to keep it here.	Отметьте шлюз звёздочкой в разделе «Шлюзы», чтобы он был здесь.
 Couldn't save the settings	Не удалось сохранить настройки
 Designer open	Designer открыт
+Claude	Claude
+Usage	Использование
+Current session	Текущий сеанс
+This week	Эта неделя
+Resets in {}	Сброс через {}
+Asking Claude…	Спрашиваем Claude…
+Sign in to Claude Code to see your limits	Войдите в Claude Code, чтобы видеть свои лимиты
+Open Claude Code to renew its sign-in	Откройте Claude Code, чтобы обновить вход
+Couldn't reach Claude	Не удалось связаться с Claude
+Claude's answer changed, so usage can't be shown	Ответ Claude изменился, использование показать нельзя
+Needs you	Ждут вас
+No chats need you	Нет чатов, которые ждут вас
+Turn on the Notifications tab to see chats that need you	Включите вкладку «Уведомления», чтобы видеть чаты, которые ждут вас
+Open Claude	Открыть Claude

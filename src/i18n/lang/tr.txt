@@ -750,3 +750,17 @@ No starred gateways	Yıldızlı gateway yok
 Star a gateway in Gateways to keep it here.	Burada tutmak için Gateway'ler bölümünde bir gateway'e yıldız verin.
 Couldn't save the settings	Ayarlar kaydedilemedi
 Designer open	Designer açık
+Claude	Claude
+Usage	Kullanım
+Current session	Geçerli oturum
+This week	Bu hafta
+Resets in {}	{} sonra sıfırlanır
+Asking Claude…	Claude'a soruluyor…
+Sign in to Claude Code to see your limits	Sınırlarınızı görmek için Claude Code'da oturum açın
+Open Claude Code to renew its sign-in	Oturumu yenilemek için Claude Code'u açın
+Couldn't reach Claude	Claude'a ulaşılamadı
+Claude's answer changed, so usage can't be shown	Claude'un yanıtı değişti, kullanım gösterilemiyor
+Needs you	Sizi bekliyor
+No chats need you	Sizi bekleyen sohbet yok
+Turn on the Notifications tab to see chats that need you	Sizi bekleyen sohbetleri görmek için Bildirimler sekmesini açın
+Open Claude	Claude'u aç

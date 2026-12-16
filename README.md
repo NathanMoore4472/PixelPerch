@@ -269,6 +269,25 @@ open, and never otherwise. An API key needs no more than read access, and is
 kept in config.toml as it is. The Designer Launcher's list is only read, never
 changed.
 
+### Claude
+
+**Usage** on the left: how much of your Claude plan's current session (the
+five-hour limit) and of this week is used, with bars that turn amber at 75 %
+and red at 90 %, and when each starts again. Claude has no public way to read
+these. The tab does what Claude Code's `/usage` does: it reads the sign-in that
+Claude Code keeps in `.claude\.credentials.json` in your user folder (or in
+`CLAUDE_CONFIG_DIR`) and asks Anthropic. The file is only read. The sign-in
+goes only to Anthropic and is never logged, shown or saved. It is asked once a
+minute while the tab is open, and never otherwise. When Claude Code's sign-in
+has run out, the tab says so until Claude Code has run again. Anthropic can
+change this at any time; then the tab says the answer changed.
+
+**Needs you** on the right: the Claude app's notifications, newest first, for
+chats that finished or wait for you. A click opens Claude. Chats you haven't
+seen in the tab are counted on the closed island. They come from the list the
+Notifications tab reads, so they need that tab on, and Claude's notifications
+allowed in Windows' settings.
+
 ## The dock
 
 ![The dock](docs/pictures/dock.png)
@@ -334,6 +353,7 @@ files is sent.
 | Your calendar's service (Google Calendar, Outlook, Todoist) | every half hour, once you pasted its link in Settings, Calendar | a request for that calendar, by its link |
 | Google | only when you pick "Search the web for …" | the words you typed |
 | Your Ignition gateway | every 30 seconds while the Ignition tab is open | a request for its trial time, with your API key if you set one |
+| Anthropic | once a minute while the Claude tab is open, if Claude Code is signed in | a request for your plan's usage, with Claude Code's sign-in |
 
 As with any website, these services see your internet address. The whole
 [privacy page](PRIVACY.md) is short, too.

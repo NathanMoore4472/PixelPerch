@@ -750,3 +750,17 @@ No starred gateways	कोई तारांकित गेटवे नही
 Star a gateway in Gateways to keep it here.	किसी गेटवे को यहाँ रखने के लिए गेटवे में उसे तारांकित करें।
 Couldn't save the settings	सेटिंग्स सहेजी नहीं जा सकीं
 Designer open	Designer खुला है
+Claude	Claude
+Usage	उपयोग
+Current session	मौजूदा सत्र
+This week	इस सप्ताह
+Resets in {}	{} में रीसेट
+Asking Claude…	Claude से पूछ रहे हैं…
+Sign in to Claude Code to see your limits	अपनी सीमाएँ देखने के लिए Claude Code में साइन इन करें
+Open Claude Code to renew its sign-in	साइन-इन नवीनीकृत करने के लिए Claude Code खोलें
+Couldn't reach Claude	Claude तक नहीं पहुँच सके
+Claude's answer changed, so usage can't be shown	Claude का उत्तर बदल गया है, इसलिए उपयोग नहीं दिखाया जा सकता
+Needs you	आपकी ज़रूरत है
+No chats need you	किसी चैट को आपकी ज़रूरत नहीं है
+Turn on the Notifications tab to see chats that need you	आपकी ज़रूरत वाली चैट देखने के लिए सूचनाएँ टैब चालू करें
+Open Claude	Claude खोलें

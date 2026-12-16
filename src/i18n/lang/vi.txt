@@ -750,3 +750,17 @@ No starred gateways	Chưa có gateway gắn sao
 Star a gateway in Gateways to keep it here.	Gắn sao cho một gateway trong mục Gateway để giữ nó ở đây.
 Couldn't save the settings	Không lưu được cài đặt
 Designer open	Designer đang mở
+Claude	Claude
+Usage	Mức dùng
+Current session	Phiên hiện tại
+This week	Tuần này
+Resets in {}	Đặt lại sau {}
+Asking Claude…	Đang hỏi Claude…
+Sign in to Claude Code to see your limits	Đăng nhập Claude Code để xem giới hạn của bạn
+Open Claude Code to renew its sign-in	Mở Claude Code để gia hạn đăng nhập
+Couldn't reach Claude	Không kết nối được với Claude
+Claude's answer changed, so usage can't be shown	Câu trả lời của Claude đã thay đổi nên không hiển thị được mức dùng
+Needs you	Cần bạn
+No chats need you	Không có cuộc trò chuyện nào cần bạn
+Turn on the Notifications tab to see chats that need you	Bật thẻ Thông báo để xem các cuộc trò chuyện cần bạn
+Open Claude	Mở Claude

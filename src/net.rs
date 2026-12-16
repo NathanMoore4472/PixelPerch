@@ -48,8 +48,13 @@ impl Net {
     /// The status code and text of any answer, with one more header when
     /// given (an Ignition gateway's API key). Bigger answers are refused.
     pub fn text_with(&self, url: &str, header: Option<(&str, &str)>, most: u32) -> Result<(u16, Option<String>)> {
+        self.text_with_headers(url, header.as_slice(), most)
+    }
+
+    /// The same with any number of headers (the Claude tab's sign-in).
+    pub fn text_with_headers(&self, url: &str, headers: &[(&str, &str)], most: u32) -> Result<(u16, Option<String>)> {
         let req = HttpRequestMessage::Create(&HttpMethod::Get()?, &Uri::CreateUri(&HSTRING::from(url))?)?;
-        if let Some((name, value)) = header {
+        for &(name, value) in headers {
             req.Headers()?.TryAppendWithoutValidation(&HSTRING::from(name), &HSTRING::from(value))?;
         }
         let resp = self.0.SendRequestWithOptionAsync(&req, HttpCompletionOption::ResponseHeadersRead)?.join()?;

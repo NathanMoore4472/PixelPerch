@@ -36,6 +36,7 @@ Apps on each screen
 Apps show up here once they play something.
 Apps, Windows settings and your files, by name
 Area
+Asking Claude…
 Assistants
 Auto
 Auto-hide
@@ -68,6 +69,8 @@ Check for updates
 Checking the link…
 Choose files
 City
+Claude
+Claude's answer changed, so usage can't be shown
 Clear
 Clear all
 Clear all?
@@ -111,6 +114,7 @@ Copy the link, then press Paste link.
 Copy “Secret address in iCal format”, then press Paste link.
 Couldn't be opened
 Couldn't keep a copy of your own wallpaper, so nothing was changed
+Couldn't reach Claude
 Couldn't save the picture
 Couldn't save the picture: {}
 Couldn't save the settings
@@ -119,6 +123,7 @@ Counts an app's new notifications on its icon
 Ctrl+Print Screen
 Ctrl+Shift+S
 Ctrl+Space
+Current session
 DISK
 Daily
 Data & about
@@ -311,6 +316,7 @@ Needs Ignition 8.3
 Needs Office or LibreOffice (free)
 Needs a password: opening Windows' Wi-Fi list
 Needs an API key
+Needs you
 Network and internet
 Network on the dock
 Network speed always shown
@@ -327,6 +333,7 @@ No AI apps found on this PC.
 No Wi-Fi adapter
 No app is playing sound
 No app matches
+No chats need you
 No gateway address on the clipboard
 No gateways found
 No lyrics for this track
@@ -392,6 +399,8 @@ Only icons on the buttons
 Only read: PixelPerch never changes your calendar.
 Only that screen's
 Open
+Open Claude
+Open Claude Code to renew its sign-in
 Open Google Calendar's settings with the button below.
 Open Outlook's shared calendar settings with the button below.
 Open PixelPerch when you sign in
@@ -462,6 +471,7 @@ Remove PixelPerch
 Remove PixelPerch from this PC?
 Removing. Windows may ask for your permission…
 Reset it on the gateway's page
+Resets in {}
 Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.
 Restart
 Right
@@ -504,6 +514,7 @@ Shown when you have more than one; a click switches
 Shows when it's muted or in use; a click opens its settings
 Shrink to a thin line so it never covers tabs
 Side
+Sign in to Claude Code to see your limits
 Sign-in options
 Size
 Snow
@@ -593,6 +604,7 @@ This file isn't whole ({} names)
 This is PixelPerch {}
 This is the newest
 This needs Microsoft Office or LibreOffice
+This week
 Thunderstorm
 Time's up
 Timer
@@ -617,6 +629,7 @@ Turn auto-hide off
 Turn auto-hide on
 Turn off an app's banners in Windows to see it only here
 Turn on location for desktop apps to see networks
+Turn on the Notifications tab to see chats that need you
 Turn on the color filter shortcut in Settings once
 Type your town to see it here
 Typing
@@ -633,6 +646,7 @@ Update ready
 Updated
 Updates
 Updates come from the Microsoft Store
+Usage
 Use PixelPerch's taskbar
 VPN
 Version {}

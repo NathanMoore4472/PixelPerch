@@ -750,3 +750,17 @@ No starred gateways	没有加星标的网关
 Star a gateway in Gateways to keep it here.	在“网关”中为网关加星标，即可在此保留。
 Couldn't save the settings	无法保存设置
 Designer open	Designer 已打开
+Claude	Claude
+Usage	用量
+Current session	当前会话
+This week	本周
+Resets in {}	{}后重置
+Asking Claude…	正在询问 Claude…
+Sign in to Claude Code to see your limits	登录 Claude Code 以查看你的限额
+Open Claude Code to renew its sign-in	打开 Claude Code 以续期登录
+Couldn't reach Claude	无法连接 Claude
+Claude's answer changed, so usage can't be shown	Claude 的应答已变化，无法显示用量
+Needs you	需要你处理
+No chats need you	没有需要你处理的聊天
+Turn on the Notifications tab to see chats that need you	打开“通知”标签页以查看需要你处理的聊天
+Open Claude	打开 Claude

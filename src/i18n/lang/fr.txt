@@ -750,3 +750,17 @@ No starred gateways	Aucun gateway favori
 Star a gateway in Gateways to keep it here.	Mettez une étoile à un gateway dans Gateways pour le garder ici.
 Couldn't save the settings	Impossible d'enregistrer les paramètres
 Designer open	Designer ouvert
+Claude	Claude
+Usage	Utilisation
+Current session	Session en cours
+This week	Cette semaine
+Resets in {}	Réinitialisation dans {}
+Asking Claude…	Question à Claude…
+Sign in to Claude Code to see your limits	Connectez-vous à Claude Code pour voir vos limites
+Open Claude Code to renew its sign-in	Ouvrez Claude Code pour renouveler sa connexion
+Couldn't reach Claude	Impossible de joindre Claude
+Claude's answer changed, so usage can't be shown	La réponse de Claude a changé, l'utilisation ne peut pas être affichée
+Needs you	Vous attendent
+No chats need you	Aucun chat ne vous attend
+Turn on the Notifications tab to see chats that need you	Activez l'onglet Notifications pour voir les chats qui vous attendent
+Open Claude	Ouvrir Claude

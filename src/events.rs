@@ -106,6 +106,8 @@ pub enum AppEvent {
     MyTools(crate::mytools::News),
     /// For the Ignition tab: the trial time, and whether a Designer is open.
     Ignition(crate::ignition::News),
+    /// For the Claude tab: the plan's usage limits.
+    Claude(crate::claude::News),
     /// Take a screenshot once the island is out of the way: of the whole
     /// screen, or of what is picked.
     Screenshot { whole: bool },

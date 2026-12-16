@@ -27,6 +27,7 @@ pub enum Action {
     Time(crate::screentime::panel::TimeAction),
     MyTools(crate::mytools::panel::MyToolsAction),
     Ignition(crate::ignition::panel::IgnitionAction),
+    Claude(crate::claude::panel::ClaudeAction),
     /// Opens an assistant from the AI tab.
     Ai(usize),
     /// One of the places the empty Music tab offers.

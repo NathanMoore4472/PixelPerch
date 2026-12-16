@@ -309,6 +309,14 @@ it.
   clipboard (`gateways::from_pasted`).
   The overview shows the starred ones as chips along the bottom (`chip_row`);
   then its card is lower and packed tighter (`trial_rows`).
+- **Claude** (`src/claude/`): usage limits and chats that wait. While the
+  tab is open, `usage::Watch` asks `api.anthropic.com/api/oauth/usage` once
+  a minute, as Claude Code's `/usage` does: undocumented, with the token from
+  Claude Code's `.credentials.json` (only read, never logged or kept; an
+  expired one is not sent). Unexpected answers show as `Usage::Changed`. The
+  chats are the Claude app's notifications (`panel::is_claude`), taken from
+  the Notifications tab's `AppEvent::Notifications`, so they need that tab;
+  its popups already cover them. Unseen ones make the strip badge.
 - **Hover**: the open island lightens the region under the pointer
   (`ui::hit::hover_region`), fading in over `HOVER_MS`. Sliders and regions
   covering much of the tab are left alone.

@@ -15,6 +15,7 @@ mod notifications;
 mod config;
 mod events;
 mod ignition;
+mod claude;
 mod kept;
 mod layout;
 mod log;

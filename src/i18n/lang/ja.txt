@@ -750,3 +750,17 @@ No starred gateways	お気に入りのゲートウェイはありません
 Star a gateway in Gateways to keep it here.	[ゲートウェイ] でゲートウェイに星を付けると、ここに表示されます。
 Couldn't save the settings	設定を保存できませんでした
 Designer open	Designer が開いています
+Claude	Claude
+Usage	使用量
+Current session	現在のセッション
+This week	今週
+Resets in {}	{}後にリセット
+Asking Claude…	Claude に問い合わせ中…
+Sign in to Claude Code to see your limits	上限を見るには Claude Code にサインインしてください
+Open Claude Code to renew its sign-in	サインインを更新するには Claude Code を開いてください
+Couldn't reach Claude	Claude に接続できませんでした
+Claude's answer changed, so usage can't be shown	Claude の応答が変わったため、使用量を表示できません
+Needs you	対応待ち
+No chats need you	対応待ちのチャットはありません
+Turn on the Notifications tab to see chats that need you	対応待ちのチャットを見るには [通知] タブをオンにしてください
+Open Claude	Claude を開く

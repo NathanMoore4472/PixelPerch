@@ -32,6 +32,8 @@ pub enum PanelId {
     /// Ignition: the gateway's trial time, the Designer, the gateway and the
     /// live project (fork).
     Ignition,
+    /// Claude: the plan's usage limits and the chats that wait (fork).
+    Claude,
 }
 
 impl PanelId {
@@ -54,6 +56,7 @@ impl PanelId {
             PanelId::Controls => "controls",
             PanelId::MyTools => "mytools",
             PanelId::Ignition => "ignition",
+            PanelId::Claude => "claude",
         }
     }
 
@@ -76,6 +79,7 @@ impl PanelId {
             "controls" => Some(PanelId::Controls),
             "mytools" => Some(PanelId::MyTools),
             "ignition" => Some(PanelId::Ignition),
+            "claude" => Some(PanelId::Claude),
             _ => None,
         }
     }
@@ -100,6 +104,7 @@ impl PanelId {
             PanelId::Controls => k!("Quick Controls"),
             PanelId::MyTools => k!("My tools"),
             PanelId::Ignition => k!("Ignition"),
+            PanelId::Claude => k!("Claude"),
         }
     }
 
@@ -123,6 +128,7 @@ impl PanelId {
             PanelId::Controls => '\u{E713}',
             PanelId::MyTools => '\u{EA86}',
             PanelId::Ignition => '\u{E945}',
+            PanelId::Claude => '\u{E8F2}',
         }
     }
 }

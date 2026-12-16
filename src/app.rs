@@ -372,6 +372,7 @@ fn make_panel(id: PanelId, tx: &EventSender, cfg: &Config) -> Box<dyn Panel> {
         PanelId::Controls => Box::new(crate::controls::panel::ControlsPanel::new()),
         PanelId::MyTools => Box::new(crate::mytools::panel::MyToolsPanel::new(tx.clone(), &cfg.mytools.folder)),
         PanelId::Ignition => Box::new(crate::ignition::panel::IgnitionPanel::new(tx.clone())),
+        PanelId::Claude => Box::new(crate::claude::panel::ClaudePanel::new(tx.clone())),
     }
 }
 
@@ -1414,6 +1415,7 @@ impl App {
             | AppEvent::NotificationAccess(_)
             | AppEvent::MyTools(_)
             | AppEvent::Ignition(_)
+            | AppEvent::Claude(_)
             | AppEvent::Controls(_) => self.route_to_panels(&e),
             AppEvent::Volume { .. }
             | AppEvent::MicMuted(_)
