@@ -724,3 +724,29 @@ Tray icons on the dock	程序坞上的托盘图标
 The rest wait under the arrow. 0: as Windows chooses	其余放在箭头下。0：由 Windows 决定
 Dev builds	开发版
 Also offer builds of the dev branch: newer, less tried	也提供 dev 分支的构建：更新，但测试较少
+Ignition	Ignition
+Trial time left	剩余试用时间
+Trial expired	试用已过期
+Reset it on the gateway's page	请在网关页面上重置
+Licensed	已授权
+Needs an API key	需要 API 密钥
+Add an API key under [ignition] in config.toml	在 config.toml 的 [ignition] 下添加 API 密钥
+Needs Ignition 8.3	需要 Ignition 8.3
+Gateway not reachable	无法连接网关
+Switch to {}	切换到 {}
+Not open	未打开
+Gateway	网关
+Live project	运行中的项目
+No project set	未设置项目
+Designer Launcher not found	找不到 Designer Launcher
+Overview	概览
+Gateways	网关
+Starred	已加星标
+Paste URL	粘贴 URL
+No gateway address on the clipboard	剪贴板上没有网关地址
+No gateways found	未找到网关
+Add one in the Designer Launcher, or copy a gateway's address and press Paste URL.	在 Designer Launcher 中添加一个，或复制网关地址后按“粘贴 URL”。
+No starred gateways	没有加星标的网关
+Star a gateway in Gateways to keep it here.	在“网关”中为网关加星标，即可在此保留。
+Couldn't save the settings	无法保存设置
+Designer open	Designer 已打开

@@ -724,3 +724,29 @@ Tray icons on the dock	ドックのトレイ アイコン
 The rest wait under the arrow. 0: as Windows chooses	残りは矢印の下に入ります。0: Windows の選択どおり
 Dev builds	開発版
 Also offer builds of the dev branch: newer, less tried	dev ブランチのビルドも提案します: より新しく、検証は少なめ
+Ignition	Ignition
+Trial time left	トライアルの残り時間
+Trial expired	トライアル期限切れ
+Reset it on the gateway's page	ゲートウェイのページでリセットしてください
+Licensed	ライセンス済み
+Needs an API key	API キーが必要です
+Add an API key under [ignition] in config.toml	config.toml の [ignition] に API キーを追加してください
+Needs Ignition 8.3	Ignition 8.3 が必要です
+Gateway not reachable	ゲートウェイに接続できません
+Switch to {}	{} に切り替え
+Not open	開いていません
+Gateway	ゲートウェイ
+Live project	ライブ プロジェクト
+No project set	プロジェクト未設定
+Designer Launcher not found	Designer Launcher が見つかりません
+Overview	概要
+Gateways	ゲートウェイ
+Starred	お気に入り
+Paste URL	URL を貼り付け
+No gateway address on the clipboard	クリップボードにゲートウェイのアドレスがありません
+No gateways found	ゲートウェイが見つかりません
+Add one in the Designer Launcher, or copy a gateway's address and press Paste URL.	Designer Launcher で追加するか、ゲートウェイのアドレスをコピーして [URL を貼り付け] を押してください。
+No starred gateways	お気に入りのゲートウェイはありません
+Star a gateway in Gateways to keep it here.	[ゲートウェイ] でゲートウェイに星を付けると、ここに表示されます。
+Couldn't save the settings	設定を保存できませんでした
+Designer open	Designer が開いています

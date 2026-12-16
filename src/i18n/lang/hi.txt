@@ -724,3 +724,29 @@ Tray icons on the dock	डॉक पर ट्रे आइकन
 The rest wait under the arrow. 0: as Windows chooses	बाकी तीर के नीचे रहते हैं। 0: जैसा Windows चुने
 Dev builds	डेव बिल्ड
 Also offer builds of the dev branch: newer, less tried	dev ब्रांच के बिल्ड भी दिखाएँ: नए, कम परखे हुए
+Ignition	Ignition
+Trial time left	ट्रायल का बचा समय
+Trial expired	ट्रायल समाप्त
+Reset it on the gateway's page	इसे गेटवे के पेज पर रीसेट करें
+Licensed	लाइसेंस प्राप्त
+Needs an API key	API कुंजी चाहिए
+Add an API key under [ignition] in config.toml	config.toml में [ignition] के नीचे API कुंजी जोड़ें
+Needs Ignition 8.3	Ignition 8.3 चाहिए
+Gateway not reachable	गेटवे तक नहीं पहुँच पा रहे
+Switch to {}	{} पर जाएँ
+Not open	खुला नहीं
+Gateway	गेटवे
+Live project	लाइव प्रोजेक्ट
+No project set	कोई प्रोजेक्ट सेट नहीं
+Designer Launcher not found	Designer Launcher नहीं मिला
+Overview	सारांश
+Gateways	गेटवे
+Starred	तारांकित
+Paste URL	URL चिपकाएँ
+No gateway address on the clipboard	क्लिपबोर्ड पर कोई गेटवे पता नहीं
+No gateways found	कोई गेटवे नहीं मिला
+Add one in the Designer Launcher, or copy a gateway's address and press Paste URL.	Designer Launcher में एक जोड़ें, या किसी गेटवे का पता कॉपी करके URL चिपकाएँ दबाएँ।
+No starred gateways	कोई तारांकित गेटवे नहीं
+Star a gateway in Gateways to keep it here.	किसी गेटवे को यहाँ रखने के लिए गेटवे में उसे तारांकित करें।
+Couldn't save the settings	सेटिंग्स सहेजी नहीं जा सकीं
+Designer open	Designer खुला है

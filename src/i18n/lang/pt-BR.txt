@@ -724,3 +724,29 @@ Tray icons on the dock	Ícones da bandeja no dock
 The rest wait under the arrow. 0: as Windows chooses	O resto fica sob a seta. 0: como o Windows escolher
 Dev builds	Versões dev
 Also offer builds of the dev branch: newer, less tried	Oferecer também versões do ramo dev: mais novas, menos testadas
+Ignition	Ignition
+Trial time left	Tempo de avaliação restante
+Trial expired	Avaliação expirada
+Reset it on the gateway's page	Redefina na página do gateway
+Licensed	Licenciado
+Needs an API key	Precisa de uma chave de API
+Add an API key under [ignition] in config.toml	Adicione uma chave de API em [ignition] no config.toml
+Needs Ignition 8.3	Precisa do Ignition 8.3
+Gateway not reachable	Gateway inacessível
+Switch to {}	Mudar para {}
+Not open	Não aberto
+Gateway	Gateway
+Live project	Projeto ao vivo
+No project set	Nenhum projeto definido
+Designer Launcher not found	Designer Launcher não encontrado
+Overview	Visão geral
+Gateways	Gateways
+Starred	Com estrela
+Paste URL	Colar URL
+No gateway address on the clipboard	Nenhum endereço de gateway na área de transferência
+No gateways found	Nenhum gateway encontrado
+Add one in the Designer Launcher, or copy a gateway's address and press Paste URL.	Adicione um no Designer Launcher, ou copie o endereço de um gateway e pressione Colar URL.
+No starred gateways	Nenhum gateway com estrela
+Star a gateway in Gateways to keep it here.	Marque um gateway com estrela em Gateways para mantê-lo aqui.
+Couldn't save the settings	Não foi possível salvar as configurações
+Designer open	Designer aberto

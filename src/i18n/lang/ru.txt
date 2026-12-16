@@ -724,3 +724,29 @@ Tray icons on the dock	Значки трея на доке
 The rest wait under the arrow. 0: as Windows chooses	Остальные — под стрелкой. 0: как решит Windows
 Dev builds	Dev-сборки
 Also offer builds of the dev branch: newer, less tried	Предлагать и сборки из ветки dev: новее, но меньше проверены
+Ignition	Ignition
+Trial time left	Осталось пробного времени
+Trial expired	Пробный период истёк
+Reset it on the gateway's page	Сбросьте его на странице шлюза
+Licensed	Лицензировано
+Needs an API key	Нужен ключ API
+Add an API key under [ignition] in config.toml	Добавьте ключ API в раздел [ignition] файла config.toml
+Needs Ignition 8.3	Нужен Ignition 8.3
+Gateway not reachable	Шлюз недоступен
+Switch to {}	Перейти в {}
+Not open	Не открыт
+Gateway	Шлюз
+Live project	Рабочий проект
+No project set	Проект не задан
+Designer Launcher not found	Designer Launcher не найден
+Overview	Обзор
+Gateways	Шлюзы
+Starred	Избранное
+Paste URL	Вставить URL
+No gateway address on the clipboard	В буфере обмена нет адреса шлюза
+No gateways found	Шлюзы не найдены
+Add one in the Designer Launcher, or copy a gateway's address and press Paste URL.	Добавьте шлюз в Designer Launcher или скопируйте его адрес и нажмите «Вставить URL».
+No starred gateways	Нет избранных шлюзов
+Star a gateway in Gateways to keep it here.	Отметьте шлюз звёздочкой в разделе «Шлюзы», чтобы он был здесь.
+Couldn't save the settings	Не удалось сохранить настройки
+Designer open	Designer открыт

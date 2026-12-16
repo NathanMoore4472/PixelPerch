@@ -724,3 +724,29 @@ Tray icons on the dock	Dock'taki tepsi simgeleri
 The rest wait under the arrow. 0: as Windows chooses	Gerisi okun altında bekler. 0: Windows'un seçtiği gibi
 Dev builds	Geliştirme sürümleri
 Also offer builds of the dev branch: newer, less tried	dev dalının sürümlerini de öner: daha yeni, daha az denenmiş
+Ignition	Ignition
+Trial time left	Kalan deneme süresi
+Trial expired	Deneme süresi doldu
+Reset it on the gateway's page	Gateway sayfasında sıfırlayın
+Licensed	Lisanslı
+Needs an API key	API anahtarı gerekiyor
+Add an API key under [ignition] in config.toml	config.toml dosyasında [ignition] altına bir API anahtarı ekleyin
+Needs Ignition 8.3	Ignition 8.3 gerekiyor
+Gateway not reachable	Gateway'e ulaşılamıyor
+Switch to {}	{} uygulamasına geç
+Not open	Açık değil
+Gateway	Gateway
+Live project	Canlı proje
+No project set	Proje ayarlanmadı
+Designer Launcher not found	Designer Launcher bulunamadı
+Overview	Genel bakış
+Gateways	Gateway'ler
+Starred	Yıldızlı
+Paste URL	URL yapıştır
+No gateway address on the clipboard	Panoda gateway adresi yok
+No gateways found	Gateway bulunamadı
+Add one in the Designer Launcher, or copy a gateway's address and press Paste URL.	Designer Launcher'da bir tane ekleyin ya da bir gateway'in adresini kopyalayıp URL yapıştır'a basın.
+No starred gateways	Yıldızlı gateway yok
+Star a gateway in Gateways to keep it here.	Burada tutmak için Gateway'ler bölümünde bir gateway'e yıldız verin.
+Couldn't save the settings	Ayarlar kaydedilemedi
+Designer open	Designer açık

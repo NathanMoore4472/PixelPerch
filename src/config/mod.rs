@@ -217,16 +217,16 @@ impl Default for Theme {
 }
 
 /// Every tab, in the usual order.
-pub const PANELS: [&str; 16] = [
+pub const PANELS: [&str; 17] = [
     "music", "search", "ai", "calendar", "todo", "notes", "widgets", "wallpapers", "tools", "shelf", "taskmgr", "screentime", "clipboard", "notifications", "controls",
-    "mytools",
+    "mytools", "ignition",
 ];
 
 /// Which tabs there were when `panels` was written.
-pub const PANELS_VERSION: u32 = 3;
+pub const PANELS_VERSION: u32 = 4;
 
 /// Tabs that came later, and with which version.
-const LATER_PANELS: [(&str, u32); 5] = [("notes", 1), ("shelf", 1), ("screentime", 1), ("todo", 2), ("mytools", 3)];
+const LATER_PANELS: [(&str, u32); 6] = [("notes", 1), ("shelf", 1), ("screentime", 1), ("todo", 2), ("mytools", 3), ("ignition", 4)];
 
 /// `list` with the tab `name` after the one it usually comes after (or the
 /// next one before that which is there).
@@ -335,6 +335,28 @@ pub struct MusicCfg {
 #[serde(default, deny_unknown_fields)]
 pub struct MyToolsCfg {
     pub folder: String,
+}
+
+/// The Ignition tab (fork): the gateway whose trial it shows, the project
+/// its Live button opens, and where the Designer Launcher is.
+#[derive(Clone, Debug, PartialEq, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct IgnitionCfg {
+    /// The gateway's address, such as `http://localhost:8088`.
+    pub gateway: String,
+    /// The Perspective project the Live button opens; empty: none.
+    pub project: String,
+    /// An API key (`name:secret`), for a gateway that wants one before it
+    /// tells its trial time. Only read access is needed.
+    pub api_key: String,
+    /// designerlauncher.exe or a shortcut to it; empty: looked for.
+    pub launcher: String,
+}
+
+impl Default for IgnitionCfg {
+    fn default() -> Self {
+        IgnitionCfg { gateway: "http://localhost:8088".into(), project: String::new(), api_key: String::new(), launcher: String::new() }
+    }
 }
 
 /// The AI tab (#27): which of the well-known assistants it shows, and the
@@ -808,6 +830,7 @@ pub struct Config {
     pub screenshots: ScreenshotsCfg,
     pub ai: AiCfg,
     pub mytools: MyToolsCfg,
+    pub ignition: IgnitionCfg,
 }
 
 impl Default for Config {
@@ -833,6 +856,7 @@ impl Default for Config {
             screenshots: ScreenshotsCfg::default(),
             ai: AiCfg::default(),
             mytools: MyToolsCfg::default(),
+            ignition: IgnitionCfg::default(),
         };
         c.add_builtin_themes();
         c
@@ -1012,6 +1036,15 @@ mod tests {
     }
 
     #[test]
+    fn the_ignition_tab_looks_at_the_local_gateway_unless_told() {
+        let c = IgnitionCfg::default();
+        assert_eq!((c.gateway.as_str(), c.project.as_str()), ("http://localhost:8088", ""));
+        let set = parse("[ignition]\ngateway = 'http://10.0.0.5:8088'\nproject = 'Demo'\n").unwrap().ignition;
+        assert_eq!((set.gateway.as_str(), set.project.as_str(), set.api_key.as_str()), ("http://10.0.0.5:8088", "Demo", ""));
+        assert!(parse("[ignition]\nprojekt = 'x'\n").is_err(), "a mistyped key is reported");
+    }
+
+    #[test]
     fn the_song_popup_is_on_and_can_be_switched_off() {
         assert!(PopupsCfg::default().song);
         assert!(!parse("[popups]\nsong = false\n").unwrap().popups.song);
@@ -1123,11 +1156,12 @@ speed = \"quick\"
     #[test]
     fn new_tabs_join_an_older_list_once() {
         let panels = |text: &str| parse(text).unwrap().panels;
-        assert_eq!(panels("panels = [\"controls\", \"calendar\", \"clipboard\"]"), ["controls", "mytools", "calendar", "todo", "notes", "shelf", "screentime", "clipboard"]);
-        assert_eq!(panels("panels = [\"music\", \"tools\"]"), ["music", "todo", "notes", "tools", "shelf", "screentime", "mytools"]);
-        assert_eq!(panels("panels = [\"music\", \"tools\"]\npanels_version = 1"), ["music", "todo", "tools", "mytools"]);
-        assert_eq!(panels("panels = [\"music\", \"tools\"]\npanels_version = 2"), ["music", "tools", "mytools"]);
-        assert_eq!(panels("panels = [\"music\", \"tools\"]\npanels_version = 3"), ["music", "tools"]);
+        assert_eq!(panels("panels = [\"controls\", \"calendar\", \"clipboard\"]"), ["controls", "mytools", "ignition", "calendar", "todo", "notes", "shelf", "screentime", "clipboard"]);
+        assert_eq!(panels("panels = [\"music\", \"tools\"]"), ["music", "todo", "notes", "tools", "shelf", "screentime", "mytools", "ignition"]);
+        assert_eq!(panels("panels = [\"music\", \"tools\"]\npanels_version = 1"), ["music", "todo", "tools", "mytools", "ignition"]);
+        assert_eq!(panels("panels = [\"music\", \"tools\"]\npanels_version = 2"), ["music", "tools", "mytools", "ignition"]);
+        assert_eq!(panels("panels = [\"music\", \"tools\"]\npanels_version = 3"), ["music", "tools", "ignition"]);
+        assert_eq!(panels("panels = [\"music\", \"tools\"]\npanels_version = 4"), ["music", "tools"]);
     }
 
     #[test]

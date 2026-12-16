@@ -5,7 +5,7 @@
 use windows::Foundation::Uri;
 use windows::Storage::Streams::{DataReader, InputStreamOptions};
 use windows::Web::Http::Filters::{HttpBaseProtocolFilter, HttpCacheReadBehavior, HttpCacheWriteBehavior, HttpCookieUsageBehavior};
-use windows::Web::Http::{HttpClient, HttpCompletionOption, HttpResponseMessage};
+use windows::Web::Http::{HttpClient, HttpCompletionOption, HttpMethod, HttpRequestMessage, HttpResponseMessage};
 use windows::Win32::System::Com::{COINIT_MULTITHREADED, CoInitializeEx};
 use windows::core::{HSTRING, Result};
 
@@ -43,6 +43,23 @@ impl Net {
         let Some(resp) = self.get(url)? else { return Ok(None) };
         let body = resp.Content()?.ReadAsStringAsync()?.join()?;
         Ok(serde_json::from_str(&body.to_string_lossy()).ok())
+    }
+
+    /// The status code and text of any answer, with one more header when
+    /// given (an Ignition gateway's API key). Bigger answers are refused.
+    pub fn text_with(&self, url: &str, header: Option<(&str, &str)>, most: u32) -> Result<(u16, Option<String>)> {
+        let req = HttpRequestMessage::Create(&HttpMethod::Get()?, &Uri::CreateUri(&HSTRING::from(url))?)?;
+        if let Some((name, value)) = header {
+            req.Headers()?.TryAppendWithoutValidation(&HSTRING::from(name), &HSTRING::from(value))?;
+        }
+        let resp = self.0.SendRequestWithOptionAsync(&req, HttpCompletionOption::ResponseHeadersRead)?.join()?;
+        let code = resp.StatusCode()?.0.clamp(0, u16::MAX as i32) as u16;
+        let said = resp.Content()?.Headers()?.ContentLength().ok().and_then(|n| n.Value().ok());
+        if said.is_some_and(|n| n > u64::from(most)) {
+            return Ok((code, None));
+        }
+        let body = resp.Content()?.ReadAsStringAsync()?.join()?.to_string_lossy();
+        Ok((code, (body.len() <= most as usize).then_some(body)))
     }
 
     pub fn bytes(&self, url: &str) -> Result<Option<Vec<u8>>> {

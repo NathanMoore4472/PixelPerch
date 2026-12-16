@@ -724,3 +724,29 @@ Tray icons on the dock	독의 트레이 아이콘
 The rest wait under the arrow. 0: as Windows chooses	나머지는 화살표 아래에 있습니다. 0: Windows가 고른 대로
 Dev builds	개발 빌드
 Also offer builds of the dev branch: newer, less tried	dev 브랜치의 빌드도 제안합니다: 더 새롭지만 덜 검증됨
+Ignition	Ignition
+Trial time left	남은 평가판 시간
+Trial expired	평가판 만료됨
+Reset it on the gateway's page	게이트웨이 페이지에서 재설정하세요
+Licensed	라이선스 있음
+Needs an API key	API 키가 필요합니다
+Add an API key under [ignition] in config.toml	config.toml의 [ignition] 아래에 API 키를 추가하세요
+Needs Ignition 8.3	Ignition 8.3이 필요합니다
+Gateway not reachable	게이트웨이에 연결할 수 없음
+Switch to {}	{}(으)로 전환
+Not open	열려 있지 않음
+Gateway	게이트웨이
+Live project	라이브 프로젝트
+No project set	설정된 프로젝트 없음
+Designer Launcher not found	Designer Launcher를 찾을 수 없음
+Overview	개요
+Gateways	게이트웨이
+Starred	즐겨찾기
+Paste URL	URL 붙여넣기
+No gateway address on the clipboard	클립보드에 게이트웨이 주소가 없습니다
+No gateways found	게이트웨이를 찾을 수 없음
+Add one in the Designer Launcher, or copy a gateway's address and press Paste URL.	Designer Launcher에서 추가하거나, 게이트웨이 주소를 복사한 뒤 URL 붙여넣기를 누르세요.
+No starred gateways	즐겨찾기한 게이트웨이 없음
+Star a gateway in Gateways to keep it here.	게이트웨이에서 별표를 누르면 여기에 표시됩니다.
+Couldn't save the settings	설정을 저장할 수 없음
+Designer open	Designer 열림

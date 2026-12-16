@@ -15,6 +15,8 @@ Activation
 Add a reminder, e.g. Meeting 15:30
 Add a task, e.g. Pay rent friday
 Add a time, like 6pm or tomorrow
+Add an API key under [ignition] in config.toml
+Add one in the Designer Launcher, or copy a gateway's address and press Paste URL.
 Add your own
 Airplane mode
 All
@@ -111,6 +113,7 @@ Couldn't be opened
 Couldn't keep a copy of your own wallpaper, so nothing was changed
 Couldn't save the picture
 Couldn't save the picture: {}
+Couldn't save the settings
 Couldn't start it
 Counts an app's new notifications on its icon
 Ctrl+Print Screen
@@ -125,6 +128,8 @@ Date and time
 Default apps
 Delete it?
 Delete settings and history too
+Designer Launcher not found
+Designer open
 Desktop PCs only
 Dev builds
 Didn't answer in time
@@ -178,6 +183,9 @@ Game Mode
 Games and videos get the whole screen
 Gap from edge
 Gap from top
+Gateway
+Gateway not reachable
+Gateways
 General
 Get LibreOffice
 Getting today's pictures…
@@ -206,6 +214,7 @@ How thick the line is over maximised windows
 Icon size
 Icon zoom
 Icons grow under the pointer
+Ignition
 Images
 In Explorer and on the desktop; arrow keys go on, Space or Esc closes
 In {} days
@@ -247,10 +256,12 @@ Length
 LibreOffice couldn't convert that file
 LibreOffice isn't there any more
 LibreOffice took too long
+Licensed
 Light
 Line on Show desktop
 Links
 Live captions
+Live project
 Loading controls…
 Location
 Lock screen
@@ -296,8 +307,10 @@ NET
 Narrator
 Nature
 Nearby sharing
+Needs Ignition 8.3
 Needs Office or LibreOffice (free)
 Needs a password: opening Windows' Wi-Fi list
+Needs an API key
 Network and internet
 Network on the dock
 Network speed always shown
@@ -314,6 +327,8 @@ No AI apps found on this PC.
 No Wi-Fi adapter
 No app is playing sound
 No app matches
+No gateway address on the clipboard
+No gateways found
 No lyrics for this track
 No matches
 No more fit
@@ -321,8 +336,10 @@ No networks found
 No output device
 No paired devices
 No place by that name
+No project set
 No screenshot
 No sound device
+No starred gateways
 No tools yet
 No wireless displays found
 None. Use the bell-off button on a notification to mute its app.
@@ -335,6 +352,7 @@ Not connected
 Not converted
 Not converted: {}
 Not converted: {} and {} more
+Not open
 Not read yet
 Not set up
 Not supported on this Windows build
@@ -390,9 +408,11 @@ Opens Windows' search
 Opens the Search tab from any app
 Or copy a website's link or a program's path, then press Paste link.
 Over maximised windows
+Overview
 PC screen only
 Paired
 Partly cloudy
+Paste URL
 Paste link
 Paste on click
 Pause notch
@@ -441,6 +461,7 @@ Remove
 Remove PixelPerch
 Remove PixelPerch from this PC?
 Removing. Windows may ask for your permission…
+Reset it on the gateway's page
 Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.
 Restart
 Right
@@ -496,6 +517,8 @@ Sound output
 Space
 Space between an island dock and the screen edge
 Speakers
+Star a gateway in Gateways to keep it here.
+Starred
 Start
 Start button
 Start on the dock
@@ -509,6 +532,7 @@ Stopped; the rest wasn't converted
 Storage
 Sunset
 Support PixelPerch
+Switch to {}
 Synced lyrics
 Tabs
 Task Manager
@@ -584,6 +608,8 @@ Top
 Touchpad
 Town or city
 Tray icons on the dock
+Trial expired
+Trial time left
 Troubleshoot
 Try again
 Try another word, or another tab

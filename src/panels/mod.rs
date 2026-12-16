@@ -29,6 +29,9 @@ pub enum PanelId {
     Controls,
     /// The user's own tools, from widget files (fork).
     MyTools,
+    /// Ignition: the gateway's trial time, the Designer, the gateway and the
+    /// live project (fork).
+    Ignition,
 }
 
 impl PanelId {
@@ -50,6 +53,7 @@ impl PanelId {
             PanelId::Notifications => "notifications",
             PanelId::Controls => "controls",
             PanelId::MyTools => "mytools",
+            PanelId::Ignition => "ignition",
         }
     }
 
@@ -71,6 +75,7 @@ impl PanelId {
             "notifications" => Some(PanelId::Notifications),
             "controls" => Some(PanelId::Controls),
             "mytools" => Some(PanelId::MyTools),
+            "ignition" => Some(PanelId::Ignition),
             _ => None,
         }
     }
@@ -94,6 +99,7 @@ impl PanelId {
             PanelId::Notifications => k!("Notifications"),
             PanelId::Controls => k!("Quick Controls"),
             PanelId::MyTools => k!("My tools"),
+            PanelId::Ignition => k!("Ignition"),
         }
     }
 
@@ -116,6 +122,7 @@ impl PanelId {
             PanelId::Notifications => '\u{EA8F}',
             PanelId::Controls => '\u{E713}',
             PanelId::MyTools => '\u{EA86}',
+            PanelId::Ignition => '\u{E945}',
         }
     }
 }

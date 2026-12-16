@@ -73,7 +73,7 @@ comments and order stay.
 | `app.rs`, `layout.rs`, `presence.rs`, `monitors.rs` | the island: sizes, when it hides, goes slim or opens, which screen |
 | `window/` | the overlay window, tray icon, hotkeys, keyboard hooks, watching other windows |
 | `render/`, `ui/` | compositor visuals, devices, pictures; painter, tabs, text field, logos |
-| `music/`, `search/`, `ai/`, `calendar/` (with reminders), `todo/`, `notes/`, `widgets/`, `wallpaper/`, `tools/`, `shelf/`, `taskmgr/`, `screentime/`, `clipboard/`, `notifications/`, `controls/`, `mytools/` | one per tab |
+| `music/`, `search/`, `ai/`, `calendar/` (with reminders), `todo/`, `notes/`, `widgets/`, `wallpaper/`, `tools/`, `shelf/`, `taskmgr/`, `screentime/`, `clipboard/`, `notifications/`, `controls/`, `mytools/`, `ignition/` | one per tab |
 | `popups/` | volume, brightness, Caps Lock and so on, and keeping Windows' own popups away |
 | `preview/` | Space on a file in Explorer |
 | `taskbar/` | the dock |
@@ -286,6 +286,25 @@ it.
   same as the standalone Island app's. Statuses are fetched only while the tab
   is open (`Fetcher`); the folder is watched by change notifications while the
   tab is on (`Watcher`), for statuses that pop up.
+- **Ignition** (`src/ignition/`): a hub for Ignition work, `[ignition]` in
+  the config. While the tab is open, one thread (`run::Watch`) asks the
+  gateway for its trial every 30 s (`/data/api/v1/trial`, 8.3+, optional
+  `X-Ignition-API-Token`) and looks for a Designer window every 3 s; the tab
+  counts down by itself in between. The Designer is found by its program
+  (the launcher's java/javaw) and title ("<project> - <gateway>"), in
+  `model::designer_of`; the button switches to it, else to the Designer
+  Launcher's window, else starts the launcher (setting, its uninstall entry,
+  usual places). The launcher can't be told a gateway or project, so the
+  Designer can't be opened straight into one. Never resets the trial: IA
+  frowns on that outside the gateway's page.
+  Its Gateways and Starred views (`gateways.rs`, pure but for reading the
+  file) merge the Designer Launcher's `%USERPROFILE%\.ignition\
+  clientlauncher-data\designer-launcher.json` (`applications[].gateway.info`,
+  only read), open Designers' titles, `data\ignition.json` (stars, pasted
+  addresses, projects learned from Designers; at most 100) and the gateway in
+  the config, one entry per `gateways::key`. Picking one writes `[ignition]
+  gateway` and `project` with `settings::edit::save_keys`. Paste URL reads the
+  clipboard (`gateways::from_pasted`).
 - **Hover**: the open island lightens the region under the pointer
   (`ui::hit::hover_region`), fading in over `HOVER_MS`. Sliders and regions
   covering much of the tab are left alone.

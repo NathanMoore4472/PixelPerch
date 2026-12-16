@@ -104,6 +104,8 @@ pub enum AppEvent {
     Shelf(crate::shelf::News),
     /// For the My tools tab: its folder changed, a status was fetched.
     MyTools(crate::mytools::News),
+    /// For the Ignition tab: the trial time, and whether a Designer is open.
+    Ignition(crate::ignition::News),
     /// Take a screenshot once the island is out of the way: of the whole
     /// screen, or of what is picked.
     Screenshot { whole: bool },

@@ -221,6 +221,50 @@ A tool can also appear by itself, with no widget file: it writes
 `status\<id>.json`, such as `{"title": "Backup", "text": "Done", "level": "ok", "announce": true}`.
 Levels are `ok`, `info`, `warn`, `error` and `idle`.
 
+### Ignition
+
+A hub for [Ignition](https://inductiveautomation.com/) development, in three
+views.
+
+**Overview**: on the left, the gateway's trial time counts down (green, then
+amber under 30 minutes, red under 5), or says that it is licensed or has
+expired. On the right:
+
+- **Designer**: switches to the open Designer. With none open it switches to
+  the Designer Launcher, or starts it.
+- **Gateway**: opens the gateway's page, where an expired trial is reset.
+- **Live project**: opens the project's Perspective session.
+
+**Gateways**: every gateway this PC knows, so you don't type addresses.
+They come from the Designer Launcher (the gateways you added there), from open
+Designers (whose title names the gateway and project: those come first, marked
+"Designer open"), and from addresses you paste. Click one to use it in the
+overview; its project comes along when one is known. The star keeps it in
+**Starred**; the globe opens its page; a pasted one can be taken out again with
+its ✕.
+
+**Paste URL** reads an address from the clipboard, any page of a gateway or
+just `host:port`, and uses that gateway. From a Perspective session's address
+(`…/data/perspective/client/MyProject/…`) or a WebDev one
+(`…/system/webdev/MyProject/…`) it takes the project too.
+
+Picking a gateway writes `[ignition]` in config.toml for you. It can still be
+written by hand:
+
+```toml
+[ignition]
+gateway = "http://localhost:8088"   # the default
+project = "MyProject"               # for Live project, and to tell its Designer apart
+api_key = ""                        # name:secret, if the gateway wants one for its trial
+launcher = ""                       # designerlauncher.exe, when it isn't found by itself
+```
+
+The trial comes from the gateway's REST API (`/data/api/v1/trial`), so it
+needs Ignition 8.3 or later; it is asked every 30 seconds while the tab is
+open, and never otherwise. An API key needs no more than read access, and is
+kept in config.toml as it is. The Designer Launcher's list is only read, never
+changed.
+
 ## The dock
 
 ![The dock](docs/pictures/dock.png)
@@ -285,6 +329,7 @@ files is sent.
 | LRCLIB | while music plays, with "Synced lyrics" on (off at first) | the song's title and artist |
 | Your calendar's service (Google Calendar, Outlook, Todoist) | every half hour, once you pasted its link in Settings, Calendar | a request for that calendar, by its link |
 | Google | only when you pick "Search the web for …" | the words you typed |
+| Your Ignition gateway | every 30 seconds while the Ignition tab is open | a request for its trial time, with your API key if you set one |
 
 As with any website, these services see your internet address. The whole
 [privacy page](PRIVACY.md) is short, too.
@@ -307,6 +352,7 @@ the Store has a folder of its own, which **Settings, Data & about** opens.
 | The links of the calendars you follow, always encrypted (their events are not kept) | `calendars.json` |
 | Where the files on the shelf are, not the files themselves | `shelf.json` |
 | How long each app was in front and in the background, for at most 14 days | `screentime.json` |
+| Ignition gateways you starred or pasted, and the project last open on each | `ignition.json` |
 
 Copies from password managers are encrypted, so only your Windows account can
 read them. You can also leave them out, in Settings. The copy from the Store

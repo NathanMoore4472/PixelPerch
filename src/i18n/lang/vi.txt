@@ -724,3 +724,29 @@ Tray icons on the dock	Biểu tượng khay trên dock
 The rest wait under the arrow. 0: as Windows chooses	Số còn lại nằm dưới mũi tên. 0: theo lựa chọn của Windows
 Dev builds	Bản dev
 Also offer builds of the dev branch: newer, less tried	Cũng đề xuất bản dựng từ nhánh dev: mới hơn, ít được thử hơn
+Ignition	Ignition
+Trial time left	Thời gian dùng thử còn lại
+Trial expired	Đã hết hạn dùng thử
+Reset it on the gateway's page	Đặt lại trên trang của gateway
+Licensed	Đã cấp phép
+Needs an API key	Cần khóa API
+Add an API key under [ignition] in config.toml	Thêm khóa API trong mục [ignition] của config.toml
+Needs Ignition 8.3	Cần Ignition 8.3
+Gateway not reachable	Không kết nối được gateway
+Switch to {}	Chuyển sang {}
+Not open	Chưa mở
+Gateway	Gateway
+Live project	Dự án trực tiếp
+No project set	Chưa đặt dự án
+Designer Launcher not found	Không tìm thấy Designer Launcher
+Overview	Tổng quan
+Gateways	Gateway
+Starred	Gắn sao
+Paste URL	Dán URL
+No gateway address on the clipboard	Không có địa chỉ gateway trong khay nhớ tạm
+No gateways found	Không tìm thấy gateway
+Add one in the Designer Launcher, or copy a gateway's address and press Paste URL.	Thêm một gateway trong Designer Launcher, hoặc sao chép địa chỉ của gateway rồi nhấn Dán URL.
+No starred gateways	Chưa có gateway gắn sao
+Star a gateway in Gateways to keep it here.	Gắn sao cho một gateway trong mục Gateway để giữ nó ở đây.
+Couldn't save the settings	Không lưu được cài đặt
+Designer open	Designer đang mở
