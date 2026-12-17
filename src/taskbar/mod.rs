@@ -1234,7 +1234,6 @@ impl Host {
             }
             WM_TIMER if wp.0 == tuck::TIMER_EDGE => self.on_edge_timer(i),
             WM_TIMER if wp.0 == tuck::TIMER_AWAY => self.on_away_timer(i),
-            WM_TIMER if wp.0 == tuck::TIMER_ASIDE => self.on_aside_timer(i),
             WM_MOUSEMOVE if self.bars[i].hiding.place() != Place::Out => self.on_edge_touch(i),
             // Clicks on the edge aren't clicks on the tucked dock's buttons.
             WM_LBUTTONUP | WM_LBUTTONDBLCLK | WM_MBUTTONUP | WM_RBUTTONUP if self.bars[i].hiding.place() != Place::Out => {}
@@ -1293,7 +1292,7 @@ impl Host {
                             self.launch_group(&group);
                         }
                     }
-                    // On no button: out of the way for a few seconds.
+                    // On no button: out of the way until the edge is pushed.
                     None => self.put_aside(i),
                     Some(_) => {}
                 }

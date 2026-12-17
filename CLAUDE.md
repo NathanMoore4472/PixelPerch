@@ -338,9 +338,10 @@ it.
   (`drag::tray_across`), so it stays where it was put; the dock keeps at least
   one. `taskbar.onedrive = false` leaves OneDrive's icon out everywhere
   (`tray::is_onedrive`).
-- **Hide for a few seconds**: a middle click on an empty part of the dock, or
-  its menu, puts it aside (`Hiding::set_aside`, `tuck::put_aside`): gone for
-  5 s, and longer while the pointer is still where the dock was.
+- **Hide away**: a middle click on an empty part of the dock, or its menu,
+  puts it aside (`Hiding::set_aside`, `tuck::put_aside`): tucked into its
+  edge whatever the windows do, until the pointer pushes there (`call`
+  clears it). A fullscreen app still sends it away altogether.
 - `.github/workflows/build.yml` builds the exe on GitHub for every push. On
   `main` it numbers it (upstream patch x 1000 + run), signs it with the
   fork's own update key (secret `UPDATE_KEY`; public half in

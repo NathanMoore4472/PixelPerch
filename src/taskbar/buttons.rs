@@ -131,7 +131,7 @@ impl DockLine {
             DockLine::Settings => k!("Settings"),
             DockLine::Pause(paused) => if paused { k!("Show notch") } else { k!("Pause notch") },
             DockLine::Autohide(on) => if on { k!("Turn auto-hide on") } else { k!("Turn auto-hide off") },
-            DockLine::Aside => k!("Hide for a few seconds"),
+            DockLine::Aside => k!("Hide away"),
             DockLine::WindowsTaskbar => k!("Show Windows' taskbar"),
             DockLine::Restart => k!("Restart"),
             DockLine::Quit => k!("Quit"),

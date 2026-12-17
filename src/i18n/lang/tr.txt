@@ -764,4 +764,4 @@ Needs you	Sizi bekliyor
 No chats need you	Sizi bekleyen sohbet yok
 Turn on the Notifications tab to see chats that need you	Sizi bekleyen sohbetleri görmek için Bildirimler sekmesini açın
 Open Claude	Claude'u aç
-Hide for a few seconds	Birkaç saniye gizle
+Hide away	Kenara çek

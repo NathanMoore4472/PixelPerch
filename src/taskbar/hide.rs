@@ -1,8 +1,8 @@
 //! Tucking the dock away: into its edge while a maximised window (or one
 //! snapped under it) has the screen, and altogether for a fullscreen app.
 //! Pushing the pointer against the edge brings a tucked dock back; it goes
-//! again once the pointer has left it. The person can also put a dock aside
-//! for a few seconds, to see what is under it.
+//! again once the pointer has left it. The person can also put a dock away
+//! by hand, to see what is under it: it then stays tucked until called.
 //!
 //! Window events drive it. The only timer runs while a dock is out over a
 //! window, to notice the pointer leaving.
@@ -84,23 +84,22 @@ pub struct Hiding {
     /// Start or Search is open: the dock is out with it, as Windows' own
     /// taskbar is, even over a game.
     panel: bool,
-    /// Put aside by the person for a few seconds: gone, whatever else.
+    /// Put away by the person: tucked whatever the windows do, until the
+    /// pointer pushes against the edge.
     aside: bool,
 }
 
 impl Hiding {
     pub fn place(&self) -> Place {
-        if self.aside {
-            return Place::Gone;
-        }
         if self.panel {
             return Place::Out;
         }
         match self.cover {
+            Cover::Fullscreen => Place::Gone,
+            _ if self.aside => Place::Tucked,
             Cover::Clear => Place::Out,
             Cover::Window if self.called => Place::Out,
             Cover::Window => Place::Tucked,
-            Cover::Fullscreen => Place::Gone,
         }
     }
 
@@ -110,13 +109,9 @@ impl Hiding {
         self.cover == Cover::Window && self.called && !self.panel && !self.aside
     }
 
-    /// Put aside, or back. Back over a window it is tucked, not called.
+    /// Put away, or back. Back over a window it is tucked, not called.
     pub fn set_aside(self, aside: bool) -> Hiding {
         Hiding { aside, called: false, away: 0, ..self }
-    }
-
-    pub fn is_aside(&self) -> bool {
-        self.aside
     }
 
     /// The windows changed. A dock in use (`busy`: the pointer is on it, or
@@ -138,9 +133,10 @@ impl Hiding {
         Hiding { panel: open, called, away: 0, ..self }
     }
 
-    /// The pointer pushed against the edge.
+    /// The pointer pushed against the edge. A dock put away comes back
+    /// for good, as it was before.
     pub fn call(self) -> Hiding {
-        Hiding { called: self.cover == Cover::Window, away: 0, ..self }
+        Hiding { called: self.cover == Cover::Window, away: 0, aside: false, ..self }
     }
 
     /// A look at the pointer while the dock is out over a window.
@@ -179,17 +175,26 @@ mod tests {
     }
 
     #[test]
-    fn a_dock_put_aside_is_gone_until_it_is_back_whatever_the_windows_do() {
-        let aside = Hiding::default().set_aside(true);
-        assert_eq!(aside.place(), Place::Gone);
-        // Windows come and go, Start opens: it stays aside.
-        let still = aside.set_cover(Cover::Window, true).set_panel(true, true);
-        assert_eq!(still.place(), Place::Gone);
-        assert!(!still.watching(), "nothing to look for while it is away");
-        // Back: as the windows say, tucked over a maximised one, not called.
-        let back = aside.set_cover(Cover::Window, false).set_aside(false);
-        assert_eq!(back.place(), Place::Tucked);
-        assert_eq!(Hiding::default().set_aside(true).set_aside(false).place(), Place::Out);
+    fn a_dock_put_away_stays_tucked_until_the_edge_is_pushed() {
+        let away = Hiding::default().set_aside(true);
+        assert_eq!(away.place(), Place::Tucked);
+        // Windows come and go: it stays tucked, and nothing is watched.
+        let still = away.set_cover(Cover::Window, true).set_cover(Cover::Clear, true);
+        assert_eq!((still.place(), still.watching()), (Place::Tucked, false));
+        // Start shows it while open, and it goes again after.
+        assert_eq!(still.set_panel(true, false).place(), Place::Out);
+        assert_eq!(still.set_panel(true, false).set_panel(false, true).place(), Place::Tucked);
+        // A game sends it away altogether, as any dock.
+        assert_eq!(away.set_cover(Cover::Fullscreen, false).place(), Place::Gone);
+        // Pushed against the edge: back for good on a clear screen...
+        let back = still.call();
+        assert_eq!((back.place(), back.watching()), (Place::Out, false));
+        assert_eq!(back.set_cover(Cover::Window, false).set_cover(Cover::Clear, false).place(), Place::Out);
+        // ...and over a maximised window, out until the pointer leaves.
+        let over = away.set_cover(Cover::Window, false).call();
+        assert_eq!((over.place(), over.watching()), (Place::Out, true));
+        assert_eq!(over.look(false).look(false).place(), Place::Tucked);
+        assert_eq!(over.look(false).look(false).set_cover(Cover::Clear, false).place(), Place::Out);
     }
 
     #[test]

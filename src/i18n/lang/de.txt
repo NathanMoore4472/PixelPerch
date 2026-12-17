@@ -764,4 +764,4 @@ Needs you	Braucht dich
 No chats need you	Keine Chats brauchen dich
 Turn on the Notifications tab to see chats that need you	Schalte den Tab „Benachrichtigungen“ ein, um Chats zu sehen, die dich brauchen
 Open Claude	Claude öffnen
-Hide for a few seconds	Für ein paar Sekunden ausblenden
+Hide away	Wegblenden

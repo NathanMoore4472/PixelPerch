@@ -764,4 +764,4 @@ Needs you	需要你处理
 No chats need you	没有需要你处理的聊天
 Turn on the Notifications tab to see chats that need you	打开“通知”标签页以查看需要你处理的聊天
 Open Claude	打开 Claude
-Hide for a few seconds	隐藏几秒钟
+Hide away	收起
