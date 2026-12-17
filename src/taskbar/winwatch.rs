@@ -5,9 +5,10 @@
 
 use std::cell::Cell;
 
-use windows::Win32::Foundation::{CloseHandle, ERROR_SUCCESS, HWND, LPARAM, PROPERTYKEY, RECT, WPARAM};
+use windows::Win32::Foundation::{CloseHandle, ERROR_SUCCESS, HANDLE, HWND, LPARAM, PROPERTYKEY, RECT, WPARAM};
+use windows::Win32::Security::{GetSidSubAuthority, GetSidSubAuthorityCount, GetTokenInformation, TOKEN_MANDATORY_LABEL, TOKEN_QUERY, TokenIntegrityLevel};
 use windows::Win32::Storage::Packaging::Appx::GetApplicationUserModelId;
-use windows::Win32::System::Threading::{OpenProcess, PROCESS_QUERY_LIMITED_INFORMATION};
+use windows::Win32::System::Threading::{GetCurrentProcess, OpenProcess, OpenProcessToken, PROCESS_QUERY_LIMITED_INFORMATION};
 use windows::Win32::Graphics::Dwm::{DWMWA_CLOAKED, DwmGetWindowAttribute};
 use windows::Win32::UI::Input::KeyboardAndMouse::{VK_ESCAPE, VK_LWIN};
 use windows::Win32::UI::Accessibility::{HWINEVENTHOOK, SetWinEventHook, UnhookWinEvent};
@@ -167,6 +168,66 @@ pub fn is_minimised(h: isize) -> bool {
     unsafe { IsIconic(HWND(h as *mut _)).as_bool() }
 }
 
+/// The integrity level of a process (its mandatory label's last part:
+/// medium for ours, high for one run as administrator); `None` when its
+/// token can't be read.
+fn integrity_of(process: HANDLE) -> Option<u32> {
+    unsafe {
+        let mut token = HANDLE::default();
+        OpenProcessToken(process, TOKEN_QUERY, &mut token).ok()?;
+        // Room for the label and its SID, aligned for both.
+        let mut buf = [0u64; 16];
+        let mut len = 0u32;
+        let got = GetTokenInformation(token, TokenIntegrityLevel, Some(buf.as_mut_ptr().cast()), size_of_val(&buf) as u32, &mut len);
+        let _ = CloseHandle(token);
+        got.ok()?;
+        let sid = (*buf.as_ptr().cast::<TOKEN_MANDATORY_LABEL>()).Label.Sid;
+        let count = *GetSidSubAuthorityCount(sid);
+        let last = u32::from(count.checked_sub(1)?);
+        Some(*GetSidSubAuthority(sid, last))
+    }
+}
+
+/// Whether a window at integrity `theirs` is shielded from us at `ours`:
+/// Windows drops the keys we send while it is in front, and keeps us from
+/// restoring it. One whose level can't be read counts as shielded.
+pub fn shielded(theirs: Option<u32>, ours: Option<u32>) -> bool {
+    match (theirs, ours) {
+        (Some(t), Some(o)) => t > o,
+        (None, _) => true,
+        (Some(_), None) => false,
+    }
+}
+
+/// Whether Windows shields `hwnd` from us: its program runs as
+/// administrator (Docker Desktop can), and we don't.
+pub fn is_shielded(hwnd: HWND) -> bool {
+    let mut pid = 0u32;
+    unsafe { GetWindowThreadProcessId(hwnd, Some(&mut pid)) };
+    if pid == 0 {
+        return false;
+    }
+    let theirs = unsafe { OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, pid) }.ok().and_then(|p| {
+        let level = integrity_of(p);
+        unsafe {
+            let _ = CloseHandle(p);
+        }
+        level
+    });
+    shielded(theirs, integrity_of(unsafe { GetCurrentProcess() }))
+}
+
+/// Keys the dock is about to send must reach Windows. While a window of a
+/// program run as administrator is in front, Windows drops them, and Start
+/// did nothing until another app was clicked. The dock, just clicked, takes
+/// the front first.
+pub fn clear_for_keys(own: HWND) {
+    let front = unsafe { GetForegroundWindow() };
+    if !front.is_invalid() && is_shielded(front) {
+        let _ = unsafe { SetForegroundWindow(own) };
+    }
+}
+
 /// Brings a window forward, restoring it if minimised. The dock just took
 /// the user's click, so Windows lets us set the foreground.
 pub fn activate(h: isize) {
@@ -174,6 +235,14 @@ pub fn activate(h: isize) {
     unsafe {
         if IsIconic(hwnd).as_bool() {
             let _ = ShowWindow(hwnd, SW_RESTORE);
+            // The window of a program run as administrator doesn't take our
+            // restore, and put in front still minimised it showed nothing
+            // and held the keyboard. Alt+Tab's own switch restores it.
+            if IsIconic(hwnd).as_bool() {
+                crate::log::debug("taskbar: a minimised window kept out the restore; switching to it as Alt+Tab does");
+                SwitchToThisWindow(hwnd, true);
+                return;
+            }
         }
         if SetForegroundWindow(hwnd).as_bool() {
             return;
@@ -193,6 +262,23 @@ pub fn activate(h: isize) {
         if !done {
             SwitchToThisWindow(hwnd, true);
         }
+    }
+}
+
+#[cfg(test)]
+mod shield_tests {
+    use super::shielded;
+
+    const MEDIUM: u32 = 0x2000;
+    const HIGH: u32 = 0x3000;
+
+    #[test]
+    fn only_programs_above_us_are_shielded() {
+        assert!(shielded(Some(HIGH), Some(MEDIUM)), "run as administrator");
+        assert!(!shielded(Some(MEDIUM), Some(MEDIUM)));
+        assert!(!shielded(Some(HIGH), Some(HIGH)), "we run as administrator too");
+        assert!(shielded(None, Some(MEDIUM)), "can't be read: as if above");
+        assert!(!shielded(Some(HIGH), None));
     }
 }
 

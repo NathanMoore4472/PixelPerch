@@ -1277,7 +1277,11 @@ impl Host {
                     Some(BarHit::More) => self.more_menu(i),
                     Some(BarHit::Lang) => self.lang_menu(i),
                     Some(BarHit::Net) => self.toggle_speed(i),
-                    Some(h) => click(h, &self.tx, self.cfg.battery, self.quick_was_open),
+                    Some(h) => {
+                        // Start, Search and the rest are keys sent to Windows.
+                        winwatch::clear_for_keys(self.bars[i].hwnd);
+                        click(h, &self.tx, self.cfg.battery, self.quick_was_open);
+                    }
                     None => {}
                 }
             }
@@ -1300,7 +1304,10 @@ impl Host {
                 self.tip.hide();
                 let (x, y) = point(lp);
                 match right_menu(self.bars[i].hit(x, y)) {
-                    RightMenu::WinX => send_keys(&WIN_X),
+                    RightMenu::WinX => {
+                        winwatch::clear_for_keys(self.bars[i].hwnd);
+                        send_keys(&WIN_X);
+                    }
                     RightMenu::Task(g) => self.task_menu(i, g),
                     RightMenu::Tray(k) => self.click_tray(k, msg),
                     RightMenu::Nothing => {}
