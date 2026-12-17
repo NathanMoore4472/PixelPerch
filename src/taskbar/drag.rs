@@ -291,7 +291,9 @@ mod tests {
         assert_eq!(insert_at(&cells, 131.0, false), 1, "left half of the second");
         assert_eq!(insert_at(&cells, 500.0, false), 3, "past the last");
         assert_eq!(insert_at(&[], 50.0, false), 0);
-        assert_eq!(insert_at(&cells, 120.0, true), 0, "a dock on the side goes by its height");
+        // A dock on the side goes by height: these all have their middle at 24.
+        assert_eq!(insert_at(&cells, 20.0, true), 0);
+        assert_eq!(insert_at(&cells, 30.0, true), 3);
     }
 
     #[test]
