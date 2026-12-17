@@ -764,3 +764,4 @@ Needs you	Cần bạn
 No chats need you	Không có cuộc trò chuyện nào cần bạn
 Turn on the Notifications tab to see chats that need you	Bật thẻ Thông báo để xem các cuộc trò chuyện cần bạn
 Open Claude	Mở Claude
+Hide for a few seconds	Ẩn trong vài giây

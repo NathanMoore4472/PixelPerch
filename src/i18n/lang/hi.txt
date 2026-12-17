@@ -764,3 +764,4 @@ Needs you	आपकी ज़रूरत है
 No chats need you	किसी चैट को आपकी ज़रूरत नहीं है
 Turn on the Notifications tab to see chats that need you	आपकी ज़रूरत वाली चैट देखने के लिए सूचनाएँ टैब चालू करें
 Open Claude	Claude खोलें
+Hide for a few seconds	कुछ सेकंड के लिए छिपाएँ

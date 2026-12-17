@@ -23,6 +23,12 @@ use crate::{log, monitors};
 pub(super) const TIMER_EDGE: usize = 3;
 /// Looks whether the pointer has left a dock that is out over a window.
 pub(super) const TIMER_AWAY: usize = 4;
+/// Brings back a dock the person put aside.
+pub(super) const TIMER_ASIDE: usize = 17;
+/// How long a dock put aside stays away, and then how often it looks
+/// whether the pointer has left its place.
+const ASIDE_MS: u32 = 5000;
+const ASIDE_LOOK_MS: u32 = 500;
 /// How long the pointer must push before the dock comes (a pointer only
 /// passing along the edge doesn't call it).
 const EDGE_MS: u32 = 120;
@@ -259,6 +265,33 @@ impl Host {
     /// Brings a tucked dock out over the window.
     pub(super) fn call_out(&mut self, i: usize) {
         let next = self.bars[i].hiding.call();
+        self.apply_hiding(i, next);
+    }
+
+    /// The person wants to see what is under dock `i`: it goes for a few
+    /// seconds, and stays away while the pointer is still where it was, so
+    /// it never comes back over what is being worked on.
+    pub(super) fn put_aside(&mut self, i: usize) {
+        let next = self.bars[i].hiding.set_aside(true);
+        self.apply_hiding(i, next);
+        unsafe {
+            SetTimer(Some(self.bars[i].hwnd), TIMER_ASIDE, ASIDE_MS, None);
+        }
+    }
+
+    pub(super) fn on_aside_timer(&mut self, i: usize) {
+        let b = &self.bars[i];
+        let hwnd = Some(b.hwnd);
+        if b.hiding.is_aside() && b.dock().is_some_and(pointer_in) {
+            unsafe {
+                SetTimer(hwnd, TIMER_ASIDE, ASIDE_LOOK_MS, None);
+            }
+            return;
+        }
+        unsafe {
+            let _ = KillTimer(hwnd, TIMER_ASIDE);
+        }
+        let next = self.bars[i].hiding.set_aside(false);
         self.apply_hiding(i, next);
     }
 

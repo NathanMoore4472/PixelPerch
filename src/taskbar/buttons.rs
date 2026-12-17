@@ -45,6 +45,7 @@ const MENU_GAP: f32 = 10.0;
 /// Segoe Fluent Icons for the menus.
 const GLYPH_PIN: char = '\u{E718}';
 const GLYPH_UNPIN: char = '\u{E77A}';
+const GLYPH_HIDE: char = '\u{ED1A}';
 const GLYPH_SETTINGS: char = '\u{E713}';
 const GLYPH_OPEN: char = '\u{E8A7}';
 const GLYPH_TASKBAR: char = '\u{E75B}';
@@ -115,6 +116,8 @@ enum DockLine {
     Pause(bool),
     /// Turn the dock's auto-hide on or off.
     Autohide(bool),
+    /// Out of the way for a few seconds.
+    Aside,
     WindowsTaskbar,
     Restart,
     Quit,
@@ -128,6 +131,7 @@ impl DockLine {
             DockLine::Settings => k!("Settings"),
             DockLine::Pause(paused) => if paused { k!("Show notch") } else { k!("Pause notch") },
             DockLine::Autohide(on) => if on { k!("Turn auto-hide on") } else { k!("Turn auto-hide off") },
+            DockLine::Aside => k!("Hide for a few seconds"),
             DockLine::WindowsTaskbar => k!("Show Windows' taskbar"),
             DockLine::Restart => k!("Restart"),
             DockLine::Quit => k!("Quit"),
@@ -141,6 +145,7 @@ impl DockLine {
             DockLine::Settings => Some(GLYPH_SETTINGS),
             DockLine::Pause(paused) => Some(if paused { GLYPH_PLAY } else { GLYPH_PAUSE }),
             DockLine::Autohide(on) => Some(if on { GLYPH_UNPIN } else { GLYPH_PIN }),
+            DockLine::Aside => Some(GLYPH_HIDE),
             DockLine::WindowsTaskbar => Some(GLYPH_TASKBAR),
             DockLine::Restart => Some(GLYPH_REFRESH),
             DockLine::Quit => Some(GLYPH_CLOSE),
@@ -154,6 +159,7 @@ impl DockLine {
             DockLine::Settings => MenuCmd::Run(TrayCommand::OpenSettings),
             DockLine::Pause(_) => MenuCmd::Run(TrayCommand::TogglePause),
             DockLine::Autohide(on) => MenuCmd::SetAutohide(on),
+            DockLine::Aside => MenuCmd::Aside,
             DockLine::WindowsTaskbar => MenuCmd::Run(TrayCommand::ShowWindowsTaskbar),
             DockLine::Restart => MenuCmd::Run(TrayCommand::Restart),
             DockLine::Quit => MenuCmd::Run(TrayCommand::Quit),
@@ -162,8 +168,8 @@ impl DockLine {
 }
 
 /// The dock menu's lines, top to bottom: a ready update first, Task Manager,
-/// then Settings and Pause, auto-hide, Windows' taskbar back while ours replaces
-/// it, and Restart and Quit last.
+/// then Settings and Pause, auto-hide, hiding for a few seconds, Windows'
+/// taskbar back while ours replaces it, and Restart and Quit last.
 fn dock_lines(paused: bool, hides: bool, windows_taskbar: bool, update: bool) -> Vec<DockLine> {
     let mut v = Vec::new();
     if update {
@@ -173,6 +179,7 @@ fn dock_lines(paused: bool, hides: bool, windows_taskbar: bool, update: bool) ->
     v.push(DockLine::Settings);
     v.push(DockLine::Pause(paused));
     v.push(DockLine::Autohide(!hides));
+    v.push(DockLine::Aside);
     if windows_taskbar {
         v.push(DockLine::WindowsTaskbar);
     }
@@ -274,6 +281,8 @@ pub(super) enum MenuCmd {
     Open(String),
     Run(TrayCommand),
     SetAutohide(bool),
+    /// Put the dock out of the way for a few seconds.
+    Aside,
     /// Start this program (one already running then shows itself).
     Start(String),
     /// Type with this keyboard layout.
@@ -661,6 +670,7 @@ impl Host {
             MenuCmd::Run(c) => self.tx.send(AppEvent::Run(c)),
             MenuCmd::Start(exe) => crate::controls::system::open(&exe),
             MenuCmd::SetAutohide(on) => self.save("autohide", if on { "true" } else { "false" }),
+            MenuCmd::Aside => self.put_aside(i),
             MenuCmd::Language(hkl) => {
                 lang::switch_to(self.lang_target, hkl);
                 // The app takes it a moment later; the label follows then.
@@ -882,9 +892,9 @@ impl Host {
                 self.flyout_drag(hwnd, point(lp), over);
             }
             // The end of a drag isn't a click.
-            WM_LBUTTONUP if overflow && self.flyout_release() => {}
+            WM_LBUTTONUP if overflow && self.flyout_release(true) => {}
             WM_CAPTURECHANGED if overflow => {
-                self.flyout_release();
+                self.flyout_release(false);
             }
             WM_MOUSEMOVE => {
                 self.flyout_press = None;
@@ -1064,6 +1074,7 @@ mod tests {
                 DockLine::Settings,
                 DockLine::Pause(false),
                 DockLine::Autohide(false),
+                DockLine::Aside,
                 DockLine::WindowsTaskbar,
                 DockLine::Restart,
                 DockLine::Quit

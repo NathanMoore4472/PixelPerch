@@ -764,3 +764,4 @@ Needs you	Vous attendent
 No chats need you	Aucun chat ne vous attend
 Turn on the Notifications tab to see chats that need you	Activez l'onglet Notifications pour voir les chats qui vous attendent
 Open Claude	Ouvrir Claude
+Hide for a few seconds	Masquer quelques secondes

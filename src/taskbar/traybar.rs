@@ -15,7 +15,9 @@ use super::tray::click::{TrayClick, post_click};
 use super::tray::host::Icon;
 use super::tray::parse::TrayId;
 use super::tray::settings::{self, IconSetting};
-use super::tray::{fit_dock, in_order, is_mic_sign, is_onedrive, order_key, sign_page, split_icons};
+use super::drag::{Across, far_off, insert_at};
+use super::hide::Place;
+use super::tray::{Sign, fit_dock, in_order, is_mic_sign, is_onedrive, order_key, sign_page, split_icons, windows_sign};
 use super::{Host, clock, icons};
 use crate::layout::RectI;
 use crate::log;
@@ -71,6 +73,57 @@ impl Host {
         self.cfg.tray_order = super::drag::tray_order_after(&dock, &more, &self.cfg.tray_order, in_more, from, to);
         self.refresh_tray();
         self.refresh_overflow();
+    }
+
+    /// A tray icon crosses between the dock and "^"; whether it did. The
+    /// dock's count of icons follows, so it stays where it was put, and is
+    /// kept with the order.
+    pub(super) fn tray_across(&mut self, how: Across) -> bool {
+        let keys = |v: &[Icon]| v.iter().map(order_key).collect::<Vec<String>>();
+        let fixed = |ic: &Icon| windows_sign(ic.id) == Some(Sign::Privacy);
+        let shown = &self.tray_view.shown;
+        // The microphone and location signs stay in sight.
+        if let Across::ToMore { from } = how
+            && shown.get(from).is_some_and(fixed)
+        {
+            return false;
+        }
+        let counted = shown.iter().filter(|&ic| !fixed(ic)).count();
+        let Some((order, count)) = super::drag::tray_across(&keys(shown), &keys(&self.tray_view.more), &self.cfg.tray_order, counted, how) else {
+            return false;
+        };
+        self.cfg.tray_order = order;
+        self.cfg.tray_max = count;
+        self.refresh_tray();
+        self.refresh_overflow();
+        if let Some(i) = self.tray_bar() {
+            self.redraw(i);
+        }
+        self.save_tray_order();
+        self.save("tray_max", &count.to_string());
+        true
+    }
+
+    /// Where on the dock's tray an icon let go now would go, when the
+    /// pointer is on the dock.
+    pub(super) fn tray_drop_slot(&self) -> Option<usize> {
+        let b = &self.bars[self.tray_bar()?];
+        let dock = b.dock().filter(|_| b.hiding.place() == Place::Out)?;
+        let (x, y) = cursor();
+        if x < dock.left || x >= dock.right || y < dock.top || y >= dock.bottom {
+            return None;
+        }
+        let vertical = self.side.is_vertical();
+        let pos = if vertical { y - b.rect.top } else { x - b.rect.left } as f32 / b.monitor.scale;
+        Some(insert_at(&b.parts.tray, pos, vertical))
+    }
+
+    /// An icon dragged along dock `i` and let go now leaves it: on "^", or
+    /// well off the dock.
+    pub(super) fn tray_leaves_dock(&self, i: usize) -> bool {
+        let b = &self.bars[i];
+        let (x, y) = cursor();
+        b.hit(x - b.rect.left, y - b.rect.top) == Some(BarHit::Chevron) || b.dock().is_some_and(|d| far_off(d, x, y))
     }
 
     /// Windows' choice of icons may have changed (the person was just in

@@ -764,3 +764,4 @@ Needs you	확인 필요
 No chats need you	확인할 채팅 없음
 Turn on the Notifications tab to see chats that need you	확인이 필요한 채팅을 보려면 알림 탭을 켜세요
 Open Claude	Claude 열기
+Hide for a few seconds	몇 초 동안 숨기기

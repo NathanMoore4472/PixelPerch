@@ -764,3 +764,4 @@ Needs you	対応待ち
 No chats need you	対応待ちのチャットはありません
 Turn on the Notifications tab to see chats that need you	対応待ちのチャットを見るには [通知] タブをオンにしてください
 Open Claude	Claude を開く
+Hide for a few seconds	数秒間隠す

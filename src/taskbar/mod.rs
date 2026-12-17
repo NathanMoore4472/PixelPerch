@@ -1212,9 +1212,9 @@ impl Host {
             WM_TIMER if wp.0 == TIMER_NET => self.on_speed_timer(),
             WM_TIMER if wp.0 == TIMER_NET_LIVE => self.on_live_timer(),
             // The end of a drag isn't a click.
-            WM_LBUTTONUP if self.end_press() => {}
+            WM_LBUTTONUP if self.end_press(true) => {}
             WM_CAPTURECHANGED => {
-                self.end_press();
+                self.end_press(false);
             }
             WM_TIMER if wp.0 == TIMER_LOOK => self.on_look_timer(hwnd),
             WM_TIMER if wp.0 == TIMER_EXPLORER => self.on_explorer_timer(hwnd),
@@ -1234,6 +1234,7 @@ impl Host {
             }
             WM_TIMER if wp.0 == tuck::TIMER_EDGE => self.on_edge_timer(i),
             WM_TIMER if wp.0 == tuck::TIMER_AWAY => self.on_away_timer(i),
+            WM_TIMER if wp.0 == tuck::TIMER_ASIDE => self.on_aside_timer(i),
             WM_MOUSEMOVE if self.bars[i].hiding.place() != Place::Out => self.on_edge_touch(i),
             // Clicks on the edge aren't clicks on the tucked dock's buttons.
             WM_LBUTTONUP | WM_LBUTTONDBLCLK | WM_MBUTTONUP | WM_RBUTTONUP if self.bars[i].hiding.place() != Place::Out => {}
@@ -1282,10 +1283,15 @@ impl Host {
             }
             WM_MBUTTONUP => {
                 let (x, y) = point(lp);
-                if let Some(BarHit::Task(g)) = self.bars[i].hit(x, y)
-                    && let Some(group) = self.bar_groups(i).get(g).cloned()
-                {
-                    self.launch_group(&group);
+                match self.bars[i].hit(x, y) {
+                    Some(BarHit::Task(g)) => {
+                        if let Some(group) = self.bar_groups(i).get(g).cloned() {
+                            self.launch_group(&group);
+                        }
+                    }
+                    // On no button: out of the way for a few seconds.
+                    None => self.put_aside(i),
+                    Some(_) => {}
                 }
             }
             // Over the speaker the wheel always turns the volume, as on Windows' bar.

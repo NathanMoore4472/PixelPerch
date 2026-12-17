@@ -308,7 +308,13 @@ Windows' taskbar:
 - hanging from the edge like the island, or floating
 - hidden while a window is maximised, always, or never
 
-Drag apps to reorder them. Drop a file on an app to open it there.
+Drag apps to reorder them. Drop a file on an app to open it there. Drag a
+tray icon from under the arrow onto the dock to keep it there, or from the
+dock onto the arrow (or well away from the dock) to put it back under it; the
+number of icons on the dock follows. To see what is under the dock, click an
+empty part of it with the middle button, or right-click it and choose **Hide
+for a few seconds**. It comes back a few seconds later, once the pointer has
+left the place where it was.
 Right-click the Start button for Windows' quick links menu (as Win+X), and an
 app for **End task** when it is on in Windows' settings. To get
 Windows' own taskbar back, right-click the dock or PixelPerch's tray icon.

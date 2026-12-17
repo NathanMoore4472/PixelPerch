@@ -205,6 +205,7 @@ Hanging joins the top edge like a laptop notch
 Heavy rain
 Hidden (password). Click to copy it again.
 Hidden on screen and encrypted for your Windows account
+Hide for a few seconds
 Hide in fullscreen
 Hide the dock
 Hides Windows' taskbar while on. Right-click the dock for Show Windows taskbar.

@@ -1,7 +1,8 @@
 //! Tucking the dock away: into its edge while a maximised window (or one
 //! snapped under it) has the screen, and altogether for a fullscreen app.
 //! Pushing the pointer against the edge brings a tucked dock back; it goes
-//! again once the pointer has left it.
+//! again once the pointer has left it. The person can also put a dock aside
+//! for a few seconds, to see what is under it.
 //!
 //! Window events drive it. The only timer runs while a dock is out over a
 //! window, to notice the pointer leaving.
@@ -83,10 +84,15 @@ pub struct Hiding {
     /// Start or Search is open: the dock is out with it, as Windows' own
     /// taskbar is, even over a game.
     panel: bool,
+    /// Put aside by the person for a few seconds: gone, whatever else.
+    aside: bool,
 }
 
 impl Hiding {
     pub fn place(&self) -> Place {
+        if self.aside {
+            return Place::Gone;
+        }
         if self.panel {
             return Place::Out;
         }
@@ -101,7 +107,16 @@ impl Hiding {
     /// Whether the dock is out over a window, and so must notice the
     /// pointer leaving.
     pub fn watching(&self) -> bool {
-        self.cover == Cover::Window && self.called && !self.panel
+        self.cover == Cover::Window && self.called && !self.panel && !self.aside
+    }
+
+    /// Put aside, or back. Back over a window it is tucked, not called.
+    pub fn set_aside(self, aside: bool) -> Hiding {
+        Hiding { aside, called: false, away: 0, ..self }
+    }
+
+    pub fn is_aside(&self) -> bool {
+        self.aside
     }
 
     /// The windows changed. A dock in use (`busy`: the pointer is on it, or
@@ -161,6 +176,20 @@ mod tests {
 
     fn cover(windows: &[Seen], mode: BarHide) -> Cover {
         cover_of(windows, SCREEN, DOCK, mode, false)
+    }
+
+    #[test]
+    fn a_dock_put_aside_is_gone_until_it_is_back_whatever_the_windows_do() {
+        let aside = Hiding::default().set_aside(true);
+        assert_eq!(aside.place(), Place::Gone);
+        // Windows come and go, Start opens: it stays aside.
+        let still = aside.set_cover(Cover::Window, true).set_panel(true, true);
+        assert_eq!(still.place(), Place::Gone);
+        assert!(!still.watching(), "nothing to look for while it is away");
+        // Back: as the windows say, tucked over a maximised one, not called.
+        let back = aside.set_cover(Cover::Window, false).set_aside(false);
+        assert_eq!(back.place(), Place::Tucked);
+        assert_eq!(Hiding::default().set_aside(true).set_aside(false).place(), Place::Out);
     }
 
     #[test]

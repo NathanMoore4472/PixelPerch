@@ -764,3 +764,4 @@ Needs you	Ждут вас
 No chats need you	Нет чатов, которые ждут вас
 Turn on the Notifications tab to see chats that need you	Включите вкладку «Уведомления», чтобы видеть чаты, которые ждут вас
 Open Claude	Открыть Claude
+Hide for a few seconds	Скрыть на несколько секунд
