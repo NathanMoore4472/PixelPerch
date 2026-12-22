@@ -368,7 +368,7 @@ impl Win {
 
     fn redraw(&mut self) {
         let mut hits = Vec::new();
-        let blur = crate::render::transparency_enabled();
+        let blur = crate::render::blur_behind();
         let res = draw_on(&self.surface, &self.dev.dwrite, &self.text, &theme(), self.scale, |p| {
             if !blur {
                 aurora(p, W, H);

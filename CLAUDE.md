@@ -83,6 +83,25 @@ comments and order stay.
 
 Every file starts with a `//!` comment saying what it is for. Read that first.
 
+## Windows 10
+
+`src/winver.rs` says which Windows it is; ask `is_11()` there and nowhere else.
+The oldest is build 19041, the first that gives a program in a folder of its own
+an identity; the setup refuses older ones. What differs on Windows 10:
+
+- **No blur and no Mica** (`render::blur_behind`, `settings/window.rs`): the
+  glass is the denser tint, as with transparency off. Asking for the blur anyway
+  gives a black rectangle.
+- **Fonts and icons**: Segoe UI and Segoe MDL2 Assets instead of the Variable and
+  Fluent ones. Some glyphs aren't in MDL2: `old_glyph` in `ui/painter.rs` gives
+  each another. A new icon needs a look there.
+- **Windows' own volume popup** has another window (`CLASS_10` in `popups/osd.rs`).
+- **The identity package** is `pixelperch-win10.msix` (see "Setup").
+- `NP_AS_10=1` makes tests draw as Windows 10 does.
+
+The source also has what an ARM64 build needs (from upstream), but this fork
+builds only x64, and its updater offers only that.
+
 ## The dock
 
 `src/taskbar/`. A thread-local `Host` on the UI thread owns a `Bar` per screen.
