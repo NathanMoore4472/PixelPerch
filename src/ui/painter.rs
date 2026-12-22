@@ -679,6 +679,14 @@ mod tests {
     }
 
     #[test]
+    fn a_font_family_counts_as_installed_only_when_the_pc_has_it() {
+        use windows::Win32::Graphics::DirectWrite::{DWRITE_FACTORY_TYPE_SHARED, DWriteCreateFactory};
+        let dwrite: IDWriteFactory = unsafe { DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED) }.unwrap();
+        assert!(has_font(&dwrite, w!("Segoe UI")), "every Windows has Segoe UI");
+        assert!(!has_font(&dwrite, w!("PixelPerch's own font")));
+    }
+
+    #[test]
     fn text_looks_the_same_wherever_windows_puts_the_surface() {
         let dev = shot::device();
         let mut moved = Vec::new();
