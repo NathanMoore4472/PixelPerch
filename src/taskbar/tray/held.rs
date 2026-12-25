@@ -312,7 +312,7 @@ mod tests {
     #[ignore]
     fn live_held_icons_are_found() {
         let explorer = crate::taskbar::explorer::explorer_main_tray().expect("taskbar");
-        let icons = missing_icons(&super::super::settings::read_settings(), explorer, &[]);
+        let icons = missing_icons(&super::super::settings::read_settings().unwrap_or_default(), explorer, &[]);
         let n = |f: &dyn Fn(&Icon) -> bool| icons.iter().filter(|i| f(i)).count();
         println!("held {}, with picture {}, with tip {}, clickable {}", icons.len(), n(&|i| i.icon.is_some()), n(&|i| !i.tip.is_empty()), n(&|i| i.callback != 0));
         assert!(!icons.is_empty());
@@ -325,7 +325,7 @@ mod tests {
     #[ignore]
     fn live_explorers_own_icons_held() {
         let explorer = crate::taskbar::explorer::explorer_main_tray().expect("taskbar");
-        let settings = super::super::settings::read_settings();
+        let settings = super::super::settings::read_settings().unwrap_or_default();
         let own: Vec<_> = settings.iter().filter(|s| s.exe.to_ascii_lowercase().ends_with("\\explorer.exe") && s.uid.is_some()).collect();
         let windows = all_windows();
         let held: usize = own.iter().map(|s| candidates(s, &windows).iter().filter(|w| s.uid.is_some_and(|u| holds(explorer, w.hwnd, u))).count()).sum();

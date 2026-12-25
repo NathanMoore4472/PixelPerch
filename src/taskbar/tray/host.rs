@@ -298,7 +298,7 @@ fn adopt_missing(shared: &Shared) {
 fn adopt_from(shared: &Shared, explorer: HWND) -> usize {
     // Not under the lock: Explorer may be slow, and apps may be adding.
     let known: Vec<TrayId> = lock(&shared.store).icons().iter().map(|i| i.id).collect();
-    let found = held::missing_icons(&settings::read_settings(), explorer, &known);
+    let found = held::missing_icons(&settings::read_settings().unwrap_or_default(), explorer, &known);
     let added = found.into_iter().filter(|i| lock(&shared.store).adopt(i.clone())).count();
     if added > 0 {
         log::debug(&format!("tray: {added} icon(s) taken from Windows' taskbar"));
@@ -529,7 +529,7 @@ mod tests {
             count(&|i| i.callback != 0),
             count(&|i| i.hidden),
             count(&|i| matches!(i.id, TrayId::Guid(_))),
-            count(&|i| super::super::settings::is_promoted(&settings, match i.id { TrayId::Guid(g) => Some(g), _ => None }, i.uid, &i.exe)),
+            count(&|i| super::super::settings::is_promoted(settings.as_deref(), match i.id { TrayId::Guid(g) => Some(g), _ => None }, i.uid, &i.exe)),
         );
         assert!(!icons.is_empty());
     }
