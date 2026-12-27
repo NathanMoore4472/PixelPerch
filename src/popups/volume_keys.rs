@@ -16,7 +16,9 @@ use windows::Win32::Foundation::{LPARAM, LRESULT, WPARAM};
 use windows::Win32::System::Com::{COINIT_MULTITHREADED, CoInitializeEx};
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::System::Threading::GetCurrentThreadId;
-use windows::Win32::UI::Input::KeyboardAndMouse::{VK_VOLUME_DOWN, VK_VOLUME_MUTE, VK_VOLUME_UP};
+use windows::Win32::UI::Input::KeyboardAndMouse::{
+    VK_MEDIA_NEXT_TRACK, VK_MEDIA_PLAY_PAUSE, VK_MEDIA_PREV_TRACK, VK_MEDIA_STOP, VK_VOLUME_DOWN, VK_VOLUME_MUTE, VK_VOLUME_UP,
+};
 use windows::Win32::UI::WindowsAndMessaging::{
     CallNextHookEx, GetMessageW, HC_ACTION, KBDLLHOOKSTRUCT, MSG, PM_NOREMOVE, PeekMessageW,
     PostThreadMessageW, SetWindowsHookExW, UnhookWindowsHookEx, WH_KEYBOARD_LL, WM_APP, WM_KEYDOWN, WM_QUIT,
@@ -52,6 +54,13 @@ pub fn take_key(vk: u32, taking: bool) -> Option<VolumeKey> {
     }
 }
 
+/// Whether `vk` is a media key, for which Windows 10 shows its volume popup.
+pub fn is_media_key(vk: u32) -> bool {
+    u16::try_from(vk).is_ok_and(|k| {
+        k == VK_MEDIA_NEXT_TRACK.0 || k == VK_MEDIA_PREV_TRACK.0 || k == VK_MEDIA_PLAY_PAUSE.0 || k == VK_MEDIA_STOP.0
+    })
+}
+
 /// The level one key press moves to: the next even percent, as Windows does.
 pub fn next_level(level: f32, up: bool) -> f32 {
     let pct = (level.clamp(0.0, 1.0) * 100.0).round() as i32;
@@ -64,6 +73,10 @@ static TAKING: AtomicBool = AtomicBool::new(false);
 static THREAD: AtomicU32 = AtomicU32::new(0);
 /// Thread message: wParam is a `VolumeKey`.
 const WM_VOLUME_KEY: u32 = WM_APP + 1;
+/// Thread message: a media key was pressed; hide Windows 10's popup.
+const WM_MEDIA_KEY: u32 = WM_APP + 2;
+/// How long Windows 10's popup stays hidden after a media key.
+const MEDIA_OSD_AWAY_MS: u64 = 2_500;
 
 /// Whether the volume keys are taken right now (the notch would show them).
 pub fn set_taking(on: bool) {
@@ -140,6 +153,8 @@ fn run(ready: &Sender<Result<u32, String>>) {
             && let Err(e) = apply(&audio, key)
         {
             log::debug(&format!("volume key failed: {e}"));
+        } else if msg.message == WM_MEDIA_KEY {
+            super::osd::keep_away(MEDIA_OSD_AWAY_MS);
         }
     }
     unsafe {
@@ -165,7 +180,8 @@ unsafe extern "system" fn hook_proc(code: i32, wp: WPARAM, lp: LPARAM) -> LRESUL
     if code == HC_ACTION as i32 {
         // SAFETY: for HC_ACTION, lParam points to the key's KBDLLHOOKSTRUCT.
         let k = unsafe { &*(lp.0 as *const KBDLLHOOKSTRUCT) };
-        if let Some(key) = take_key(k.vkCode, TAKING.load(Ordering::Relaxed)) {
+        let taking = TAKING.load(Ordering::Relaxed);
+        if let Some(key) = take_key(k.vkCode, taking) {
             if matches!(wp.0 as u32, WM_KEYDOWN | WM_SYSKEYDOWN) {
                 unsafe {
                     let _ = PostThreadMessageW(THREAD.load(Ordering::Relaxed), WM_VOLUME_KEY, WPARAM(key as usize), LPARAM(0));
@@ -174,6 +190,14 @@ unsafe extern "system" fn hook_proc(code: i32, wp: WPARAM, lp: LPARAM) -> LRESUL
             // Swallowed (down and up): Windows never sees it, so no popup.
             return LRESULT(1);
         }
+        if taking && !crate::winver::is_11() && is_media_key(k.vkCode) && matches!(wp.0 as u32, WM_KEYDOWN | WM_SYSKEYDOWN) {
+            // Windows 10 shows its volume popup for these too. The player still
+            // gets the key.
+            super::osd::arm(MEDIA_OSD_AWAY_MS);
+            unsafe {
+                let _ = PostThreadMessageW(THREAD.load(Ordering::Relaxed), WM_MEDIA_KEY, WPARAM(0), LPARAM(0));
+            }
+        }
     }
     unsafe { CallNextHookEx(None, code, wp, lp) }
 }
@@ -181,6 +205,13 @@ unsafe extern "system" fn hook_proc(code: i32, wp: WPARAM, lp: LPARAM) -> LRESUL
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn media_keys_are_told_from_volume_keys() {
+        let vk = |k: windows::Win32::UI::Input::KeyboardAndMouse::VIRTUAL_KEY| u32::from(k.0);
+        assert!([VK_MEDIA_NEXT_TRACK, VK_MEDIA_PREV_TRACK, VK_MEDIA_PLAY_PAUSE, VK_MEDIA_STOP].into_iter().all(|k| is_media_key(vk(k))));
+        assert!(!is_media_key(vk(VK_VOLUME_UP)));
+    }
     use windows::Win32::UI::Input::KeyboardAndMouse::{VK_A, VK_VOLUME_DOWN, VK_VOLUME_MUTE, VK_VOLUME_UP};
 
     #[test]

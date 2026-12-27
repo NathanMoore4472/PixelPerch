@@ -71,9 +71,15 @@ pub fn stop() {
     }
 }
 
+/// Windows' popup is hidden if it shows within `ms`. Looks for no windows, so
+/// a keyboard hook may call it.
+pub fn arm(ms: u64) {
+    UNTIL.store(unsafe { GetTickCount64() } + ms, Ordering::Relaxed);
+}
+
 /// The notch shows a level for the next `ms`: Windows' popup goes.
 pub fn keep_away(ms: u64) {
-    UNTIL.store(unsafe { GetTickCount64() } + ms, Ordering::Relaxed);
+    arm(ms);
     let pid = shell_process();
     let class = popup_class();
     let mut at = None;

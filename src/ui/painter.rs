@@ -152,6 +152,8 @@ fn old_glyph(glyph: char) -> char {
         // "Blocked", and the shelf's "Move" as "Move to folder".
         '\u{E733}' => '\u{ECE4}',
         '\u{E7C2}' => '\u{E8DE}',
+        // The dock's "Hide away" as an arrow down.
+        '\u{ED1A}' => '\u{E70D}',
         other => other,
     }
 }

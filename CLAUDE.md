@@ -95,7 +95,10 @@ an identity; the setup refuses older ones. What differs on Windows 10:
 - **Fonts and icons**: Segoe UI and Segoe MDL2 Assets instead of the Variable and
   Fluent ones. Some glyphs aren't in MDL2: `old_glyph` in `ui/painter.rs` gives
   each another. A new icon needs a look there.
-- **Windows' own volume popup** has another window (`CLASS_10` in `popups/osd.rs`).
+- **Windows' own volume popup** has another window (`CLASS_10` in `popups/osd.rs`)
+  and also comes for the media keys (`volume_keys::is_media_key`).
+- **Tray icons** (`tray/settings.rs`): there is no `NotifyIconSettings`, so all
+  of them are on the dock.
 - **The identity package** is `pixelperch-win10.msix` (see "Setup").
 - `NP_AS_10=1` makes tests draw as Windows 10 does.
 
@@ -294,7 +297,7 @@ it.
   the tab row is full enough, and Windows and Search already cover sums.
 - **Declined in December 2026:** hover previews on the real desktop (Aero Peek,
   #75), more dock shortcuts and a default tab (#105: they make it messy), a
-  Fences-style organiser (#106), Windows 10 (#111), and starting before
+  Fences-style organiser (#106), and starting before
   Windows' own startup list (#109: it needs administrator rights). Files in
   `package\` that sign or pack never come from a pull request.
 - **Welcome as pull requests:** jump lists (discussion #101: the documented

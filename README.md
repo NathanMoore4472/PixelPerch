@@ -40,7 +40,7 @@ settings and more. If you like, it also replaces the taskbar with a glass dock.
 
 ## Install
 
-You need Windows 11. There are two ways, and both are free. Pick one, not both:
+You need Windows 11, or Windows 10 version 2004 or later. There are two ways, and both are free. Pick one, not both:
 only one copy runs at a time, and each has its own settings.
 
 ### From the Microsoft Store
